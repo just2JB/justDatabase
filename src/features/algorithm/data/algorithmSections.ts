@@ -17,13 +17,19 @@ export function lessonSections(id: string) {
   if (id === 'divide') return [
     { id: 'divide-strategy', title: '분할 정복과 리스트 합', indices: [0, 1], visual: 'divide-sum' },
     { id: 'divide-recurrence', title: '순환 관계식과 연속 대치법', indices: [2, 3], visual: 'divide-recurrence' },
-    { id: 'divide-master', title: '마스터 정리와 피자 비유', indices: [4, 5], visual: 'divide-master' },
+    { id: 'divide-master', title: '마스터 정리 · 공식과 단계별 풀이', indices: [], visual: 'divide-master' },
     { id: 'divide-merge', title: '병합 정렬 · 8개 원소 전체 과정', indices: [6, 7, 8], visual: 'divide-merge' },
     { id: 'divide-quick', title: '퀵 정렬 · 피벗으로 나누기', indices: [9, 10, 11], visual: 'divide-quick' },
   ]
   if (id === 'graphs') return [
     { id: 'graphs-dfs', title: 'DFS · 깊이 우선 탐색', indices: [1, 4], visual: 'dfs' },
     { id: 'graphs-bfs', title: 'BFS · 너비 우선 탐색', indices: [2, 5], visual: 'bfs' },
+  ]
+  if (id === 'decrease') return [
+    { id: 'decrease-insertion', title: '삽입 정렬', indices: [0], visual: 'decrease-insertion' },
+    { id: 'decrease-binary', title: '이진 탐색', indices: [1], visual: 'decrease-binary' },
+    { id: 'decrease-topological', title: '위상 정렬 · 진입차수로 순서 정하기', indices: [2], visual: 'decrease-topological' },
+    { id: 'decrease-power', title: '빠른 거듭제곱 · 지수를 절반으로 줄이기', indices: [3], visual: 'decrease-power' },
   ]
   if (id === 'recursion') return [
     { id: 'recursion-definition', title: '순환과 재귀적 정의', indices: [4, 5], visual: 'none' },

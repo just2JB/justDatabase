@@ -1,0 +1,61 @@
+/* 기말 범위 단원 전용 스타일 · 기존 학습 화면의 색과 간격을 따릅니다. */
+.final-exam-point{margin:18px 0;padding:15px 18px;border-radius:8px;background:#fff9ed;border:1px solid #f0dfb7;color:#5d5032;font-size:13px;line-height:1.9}
+.final-exam-point>strong{display:block;margin-bottom:4px;color:#8a5a12;font-size:12px;letter-spacing:.02em}
+.final-exam-point p{margin:0}.final-exam-point p+p{margin-top:6px}
+.final-exam-point code,.final-list code,.dbs-pair code{font-family:Consolas,'SFMono-Regular',Menlo,monospace;font-size:.92em;background:#f1f4f9;border-radius:4px;padding:1px 5px;color:#24416b}
+.final-syntax{margin:17px 0;padding:18px 22px;border-radius:6px;border:1px dashed #a9bfdf;background:#f6f9fe;color:#24416b;font-family:Consolas,'SFMono-Regular',Menlo,monospace;font-size:12px;line-height:1.95;overflow-x:auto;white-space:pre}
+.final-syntax code{font:inherit;background:none}
+.final-list{margin:10px 0 0;padding-left:20px;font-size:13px;line-height:1.95;color:#40516a}.final-list li+li{margin-top:2px}
+.final-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.final-chip-row>span{font-size:12px;line-height:1.6;border:1px solid #d7e4f8;background:#edf4ff;color:#3d5f8f;border-radius:999px;padding:8px 14px}
+.final-steps>span{border-radius:6px}
+.final-formula{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0;padding:16px 18px;border-radius:8px;background:#f6f9fe;border:1px solid #dce5f2;font-size:13px;color:#40516a}
+.final-formula>span{display:inline-flex;flex-direction:column;border:1px solid #cddcf1;background:#fff;border-radius:6px;padding:7px 12px;color:#24416b;font-weight:600}
+.final-formula small{font-weight:400;font-size:11px;color:#62748e}
+.final-muted{color:#9aa8bb}
+.sql-stage-summary.final-fail{background:#fff3ef;border-color:#e6c4b8}.sql-stage-summary.final-fail strong{color:#9c4c37}
+.final-two-tables,.final-three-tables,.final-code-grid{display:grid;gap:16px;align-items:start}
+.final-two-tables{grid-template-columns:1fr 1fr}.final-three-tables{grid-template-columns:repeat(3,minmax(0,1fr))}
+.final-two-tables .sql-result-table,.final-three-tables .sql-result-table{min-width:0}
+.final-code-grid{grid-template-columns:1fr 1fr}.final-code-grid .sql-code{margin:6px 0}
+.final-core-row td,.final-core-row th{background:#f2f7ff}
+/* 인덱스 검색 */
+.final-index-grid{display:grid;grid-template-columns:1.2fr .9fr 1.3fr;gap:14px;margin-top:16px}
+.final-index-grid h4{font-size:12px;color:#40597e;margin:0 0 8px;font-weight:600}
+.final-index-grid ol{list-style:none;margin:0 0 8px;padding:6px;border:1px solid #dce5f1;border-radius:7px;background:#fff;font-size:11.5px;line-height:1.6}
+.final-index-grid li{padding:3px 7px;border-radius:4px;color:#4b5d77;transition:background-color 180ms,color 180ms}
+.final-index-grid li b{float:right;font-weight:600;color:#7a8ca6}
+.final-index-root{background:#f6f9fe!important}
+.final-index-caption{font-size:10.5px;color:#8797ad!important;padding-bottom:0!important}
+.final-index-grid .final-hit{background:#dfeaff;color:#1d4f96;font-weight:600}
+.final-index-grid ol.final-hit{border-color:#92b3e4;background:#f4f8ff}
+/* E-R 다이어그램 */
+.final-requirements{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start;margin-top:12px}
+.final-requirements ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:640px;overflow-y:auto}
+.final-requirements li button{display:flex;gap:9px;width:100%;text-align:left;border:1px solid #dce5f1;border-radius:7px;background:#fff;color:#4b5d77;font:inherit;font-size:12px;line-height:1.7;padding:9px 11px;cursor:pointer;transition:background-color 180ms,border-color 180ms}
+.final-requirements li button span{flex-shrink:0;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f0f4f9;font-size:11px}
+.final-requirements li button[aria-pressed=true]{background:#eaf2ff;border-color:#92b3e4;color:#1d4f96}
+.final-er{width:100%;height:auto;display:block;margin-top:10px;font-size:15px}
+.final-er text{text-anchor:middle;fill:#3c4c63}
+.final-er-line{stroke:#b6c3d6;stroke-width:1}.final-er-line.strong{stroke:#7f93b1;stroke-width:1.4}
+.final-er-card{font-size:16px;fill:#1d4f96!important;font-weight:600}
+.final-er-attr ellipse{fill:#fff;stroke:#b6c3d6}
+.final-er-rel polygon{fill:#e9edf3;stroke:#a8b6ca}
+.final-er-entity rect{fill:#dcebfb;stroke:#9ab6dc}
+.final-er g ellipse,.final-er g polygon,.final-er g rect{transition:fill 200ms,stroke 200ms}
+.final-er .is-active ellipse,.final-er .is-active polygon,.final-er .is-active rect{fill:#fff1c9;stroke:#d39b25;stroke-width:2}
+.final-er .is-active text{fill:#6b4a08;font-weight:600}
+/* 릴레이션 스키마 */
+.final-schemas{display:grid;gap:10px;margin-top:14px}
+.final-schemas>div{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.final-schemas>div>strong{min-width:78px;font-size:13px;color:#40597e;align-self:center}
+.final-schemas>div.is-added>strong{color:#8a5a12}
+.final-schemas ol{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0;border:1px solid #cddcf1;border-radius:6px;overflow:hidden;background:#fff}
+.final-schemas li{display:flex;flex-direction:column;justify-content:center;padding:8px 12px;font-size:12px;color:#40516a;border-right:1px solid #e1e9f4;background:#f6f9fe}
+.final-schemas li:last-child{border-right:0}
+.final-schemas li.is-key{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:#24416b}
+.final-schemas li small{font-size:10px;color:#2f6bbf;text-decoration:none}
+.final-schemas li.is-added{background:#fff1c9}
+@media(max-width:1100px){.final-index-grid{grid-template-columns:1fr 1fr}.final-index-grid>div:last-child{grid-column:1/-1}.final-requirements{grid-template-columns:1fr}.final-requirements ol{max-height:260px}}
+@media(max-width:760px){.final-two-tables,.final-three-tables,.final-code-grid,.final-index-grid{grid-template-columns:1fr}.final-index-grid>div:last-child{grid-column:auto}.final-exam-point,.final-list{font-size:12px}.final-syntax{font-size:11px;padding:14px 16px}.final-schemas>div>strong{min-width:0;width:100%}.final-schemas li{padding:7px 9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.final-index-grid li,.final-requirements li button,.final-er g ellipse,.final-er g polygon,.final-er g rect{transition:none}}

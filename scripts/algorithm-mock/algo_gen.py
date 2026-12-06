@@ -1,6 +1,6 @@
 """Usage: python algo_gen.py <app data .ts path> <vault notes dir>
 
-Builds three algorithm mock exams from computed answers and writes the app data file + vault notes."""
+Builds five algorithm mock exams from computed answers and writes the app data file + vault notes."""
 import json
 import math
 import sys
@@ -10,12 +10,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from algo_engine import (bfs_order, binary_search, dfs_order, fmt, insertion_passes, merge_sort_trace,
                          quick_rounds, run_python, selection_passes, seq_variants, string_match, topo_order)
+from recurrence_explanations import EXPLANATIONS
+from extended_mock_sets import GRAPH_DATA, make_sets
+from pre_exam_sets import PRE_GRAPHS, PRE_KINDS, make_pre_exam_sets
 
 APP_FILE = Path(sys.argv[1])
 VAULT_DIR = Path(sys.argv[2])
 
 KINDS = {'analysis': '효율성 분석', 'recursion': '재귀·코드 읽기', 'sort': '정렬 회전', 'search': '탐색',
-         'graph': '그래프', 'divide': '분할 정복'}
+         'graph': '그래프', 'divide': '분할 정복', 'master': '마스터 정리', 'blank': '코드 빈칸·출력'}
 GRAPH_RULE = '인접 정점은 알파벳순으로 확인합니다. DFS는 재귀 호출, BFS는 큐에 넣을 때 방문 처리합니다.'
 TOPO_RULE = '진입 차수가 0인 정점을 하나씩 제거하며, 후보가 여러 개면 알파벳이 빠른 정점을 먼저 고릅니다.'
 SORT_RULE = '값이 바뀌지 않아도 1회전으로 셉니다.'
@@ -56,6 +59,8 @@ def selection_q(values, ask_round=None):
         r = passes[ask_round - 1]
         items.append(q('sort', f'리스트 {fmt(values)}를 선택 정렬로 정렬할 때 {ask_round}회전 직후의 리스트는? (예: 1, 2, 3)',
                        fmt(r), f'1~{ask_round}회전: ' + ' → '.join(fmt(p) for p in passes[:ask_round]), accepted=seq_variants(r)))
+    for item in items:
+        item['sortVisual'] = {'method': 'selection', 'values': list(values)}
     return items
 
 
@@ -68,6 +73,8 @@ def insertion_q(values, ask_round=None):
         r = passes[ask_round - 1]
         items.append(q('sort', f'리스트 {fmt(values)}를 삽입 정렬로 정렬할 때 {ask_round}회전 직후의 리스트는?',
                        fmt(r), ' → '.join(fmt(p) for p in passes[:ask_round]), accepted=seq_variants(r)))
+    for item in items:
+        item['sortVisual'] = {'method': 'insertion', 'values': list(values)}
     return items
 
 
@@ -81,6 +88,8 @@ def quick_q(values, ask_count=False):
         items.append(q('sort', f'위 규칙의 퀵 정렬로 리스트 {fmt(values)}를 정렬하면 회전은 모두 몇 번인가?', f'{len(rounds)}회',
                        '피벗별 회전: ' + ', '.join(str(r['pivot']) for r in rounds) + '. 원소 1개 구간은 세지 않습니다.',
                        accepted=nums(len(rounds))))
+    for item in items:
+        item['sortVisual'] = {'method': 'quick', 'values': list(values)}
     return items
 
 
@@ -190,10 +199,10 @@ set1 = [
       code=loop1, accepted=nums(c1)),
     q('analysis', 'T(n) = T(n−1) + n, T(1) = 1을 연속 대치법으로 풀고 시간 복잡도를 쓰시오. 풀이 과정을 쓰세요.',
       'T(n) = T(n−1) + n = T(n−2) + (n−1) + n = … = T(1) + 2 + 3 + … + n = n(n+1)/2 → O(n²)',
-      '대치 → 일반형 T(n−k) + (n−k+1) + … + n → n−k = 1에서 k = n−1 → 1 + 2 + … + n. (n = 1~39 대입 검산 완료)'),
+      EXPLANATIONS['r1']),
     q('analysis', 'T(n) = T(n/2) + n, T(1) = 1을 연속 대치법으로 풀고 시간 복잡도를 쓰시오. (n은 2의 거듭제곱) 풀이 과정을 쓰세요.',
       'T(n) = T(n/2) + n = T(n/4) + n/2 + n = … = T(n/2ᵏ) + n(1 + 1/2 + … + 1/2ᵏ⁻¹) = T(n/2ᵏ) + 2n − 2n/2ᵏ. n/2ᵏ = 1이면 T(n) = 1 + 2n − 2 = 2n − 1 → O(n)',
-      '등비수열 합이 2n을 넘지 않는다는 게 핵심이에요. (n = 1, 2, 4, …, 64 검산 완료)'),
+      EXPLANATIONS['r2']),
     code_q('recursion', '출력 결과를 쓰시오.', 'def f(n):\n    if n <= 0:\n        return 0\n    return n + f(n - 2)\n\nprint(f(7))',
            '7 + f(5) = 7 + 5 + f(3) = … = 7 + 5 + 3 + 1 + f(-1)(=0)'),
     code_q('recursion', '출력 결과를 줄마다 순서대로 쓰시오.',
@@ -225,10 +234,10 @@ set2 = [
       code=loop2, accepted=nums(c2)),
     q('analysis', 'T(n) = T(n−1) + 2n, T(1) = 2를 연속 대치법으로 풀고 시간 복잡도를 쓰시오. 풀이 과정을 쓰세요.',
       'T(n) = T(n−1) + 2n = T(n−2) + 2(n−1) + 2n = … = T(1) + 2(2 + 3 + … + n) = 2 + 2(n(n+1)/2 − 1) = n(n+1) → O(n²)',
-      'T(1) = 2를 2·1로 보면 T(n) = 2(1 + 2 + … + n)입니다. (검산 완료)'),
+      EXPLANATIONS['r3']),
     q('analysis', 'T(n) = 4T(n/2) + n, T(1) = 1을 연속 대치법으로 풀고 시간 복잡도를 쓰시오. (n은 2의 거듭제곱) 풀이 과정을 쓰세요.',
       'T(n) = 4T(n/2) + n = 16T(n/4) + 2n + n = … = 4ᵏT(n/2ᵏ) + n(1 + 2 + … + 2ᵏ⁻¹) = 4ᵏT(n/2ᵏ) + n(2ᵏ − 1). 2ᵏ = n이면 4ᵏ = n²이므로 T(n) = n² + n(n − 1) = 2n² − n → O(n²)',
-      '4ᵏ = (2ᵏ)² = n²로 바꾸는 게 포인트. 마스터 정리(a = 4 > 2¹)와도 일치합니다. (검산 완료)'),
+      EXPLANATIONS['r4']),
     code_q('recursion', '출력 결과를 줄마다 순서대로 쓰시오.',
            "def h(n, a, b, c):\n    if n == 0:\n        return 0\n    x = h(n - 1, a, c, b)\n    print(a, '->', c)\n    y = h(n - 1, b, a, c)\n    return x + y + 1\n\nprint(h(2, 'A', 'B', 'C'))",
            '하노이탑 n = 2: 원판 이동 3줄을 출력한 뒤 이동 횟수 3을 출력합니다.'),
@@ -264,10 +273,10 @@ set3 = [
     q('analysis', 'n = 4일 때 count의 최종 값은?', f'{c3}', f'i ≤ j ≤ k인 조합 수 = C(n+2, 3) = {c3}. O(n³).', code=loop3, accepted=nums(c3)),
     q('analysis', 'T(n) = 2T(n−1) + 1, T(1) = 1을 연속 대치법으로 풀고 시간 복잡도를 쓰시오. 풀이 과정을 쓰세요.',
       'T(n) = 2T(n−1) + 1 = 4T(n−2) + 2 + 1 = … = 2ᵏT(n−k) + (2ᵏ − 1). n−k = 1이면 k = n−1, T(n) = 2ⁿ⁻¹ + 2ⁿ⁻¹ − 1 = 2ⁿ − 1 → O(2ⁿ)',
-      '하노이탑 이동 횟수와 같은 식이에요. (n = 1~29 검산 완료)'),
+      EXPLANATIONS['r5']),
     q('analysis', 'T(n) = 3T(n/3) + n, T(1) = 1을 연속 대치법으로 풀고 시간 복잡도를 쓰시오. (n은 3의 거듭제곱) 풀이 과정을 쓰세요.',
       'T(n) = 3T(n/3) + n = 9T(n/9) + n + n = … = 3ᵏT(n/3ᵏ) + kn. n/3ᵏ = 1이면 k = log₃n, T(n) = n + n log₃n → O(n log n)',
-      '단계마다 비용이 n씩 쌓이고 단계 수가 log₃n이에요. (n = 1, 3, …, 243 검산 완료)'),
+      EXPLANATIONS['r6']),
     code_q('recursion', '출력 결과를 쓰시오.', tree_code, 'f(1) = 1, f(2) = 1 + 1 + 2 = 4, f(4) = 4 + 4 + 4 = 12, f(8) = 12 + 12 + 8'),
     code_q('recursion', '출력 결과를 쓰시오. (공백으로 구분)', pre_code, '가운데 m을 먼저 출력하고 왼쪽, 오른쪽 순으로 내려갑니다(이진 탐색의 mid 순서와 같은 모양).'),
     *selection_q([3, 1, 3, 2, 1]),
@@ -291,6 +300,7 @@ SETS = [
     ('mock2', '모의고사 2회 · 응용', '2회 응용', '조금 더 긴 입력과 탐색 실패, 하노이·피보나치 코드 읽기를 다룹니다.', set2),
     ('mock3', '모의고사 3회 · 고난도', '3회 고난도', '중복값 정렬, 사이클 있는 위상 정렬, 분할 정복 서술을 집중적으로 다룹니다.', set3),
 ]
+SETS.extend(make_sets())
 
 # ---------- app data file ----------
 lines = [
@@ -311,6 +321,15 @@ for view, title, short, guide, items in SETS:
                                     'storageKey': f'justStudy.algorithm.{view}.v1', 'questions': questions}, ensure_ascii=False) + ',')
 lines.append(']')
 APP_FILE.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+graph_source = "import type { TraversalGraph } from './traversalGraphs'\n\nexport const mockExamGraphs = "
+pre_exam_sets = make_pre_exam_sets()
+pre_source = "import type { AlgorithmMockSet } from './algorithmMockSets'\n\n"
+pre_source += 'export const preExamKinds: Record<string, string> = ' + json.dumps(PRE_KINDS, ensure_ascii=False) + '\n\n'
+pre_source += 'export const preExamSets: AlgorithmMockSet[] = ' + json.dumps(pre_exam_sets, ensure_ascii=False, indent=2) + '\n'
+APP_FILE.with_name('preExamSets.ts').write_text(pre_source, encoding='utf-8')
+graph_source += json.dumps({**GRAPH_DATA, **PRE_GRAPHS}, ensure_ascii=False, indent=2)
+graph_source += ' satisfies Record<string, TraversalGraph>\n'
+APP_FILE.with_name('mockExamGraphs.ts').write_text(graph_source, encoding='utf-8')
 
 # ---------- vault notes ----------
 for n, (view, title, short, guide, items) in enumerate(SETS, 1):
@@ -331,7 +350,7 @@ for n, (view, title, short, guide, items) in enumerate(SETS, 1):
             md += ['> [!success]- 정답']
             md += ['> ' + line for line in str(it['answer']).split('\n')]
             md += ['>', f"> 💡 {it['explanation']}", '']
-    others = ' · '.join(f'[[알고리즘 모의고사 {m}회]]' for m in (1, 2, 3) if m != n)
+    others = ' · '.join(f'[[알고리즘 모의고사 {m}회]]' for m in range(1, len(SETS) + 1) if m != n)
     md += [f'다른 회차: {others} · 정리: [[ALG 헷갈리는 포인트]]']
     (VAULT_DIR / f'알고리즘 모의고사 {n}회.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
 

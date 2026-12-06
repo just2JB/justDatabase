@@ -3,8 +3,8 @@ import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode, SqlTable } from '../sql/components/SqlLessonParts'
 import { books, customers, orders } from '../sql/data/sqlLessonData'
 import type { SqlResult } from '../sql/data/sqlLessonData'
-import { ExamPoint, Exercises, SyntaxBox } from './FinalParts'
-import type { Exercise } from './FinalParts'
+import { ExamPoint, Exercises, FuncCards, LessonMap, QueryPicker } from './FinalParts'
+import type { Exercise, FuncCard, QueryItem } from './FinalParts'
 
 // MySQL 함수의 동작을 마당서점 데이터로 계산합니다.
 const chars = (text: string) => [...text]
@@ -30,46 +30,37 @@ function addDays(date: string, days: number) {
 const table = (columns: string[], rows: SqlResult['rows']): SqlResult => ({ columns, rows })
 const won = (value: number) => value.toLocaleString('ko-KR')
 
-const functionKinds = [
-  ['단일행 · 숫자', 'ABS, CEIL, FLOOR, ROUND, POWER, SQRT, SIGN, MOD, TRUNCATE'],
-  ['단일행 · 문자(문자 반환)', 'CONCAT, LEFT, RIGHT, LOWER, UPPER, LPAD, RPAD, REPLACE, SUBSTR, TRIM'],
-  ['단일행 · 문자(숫자 반환)', 'ASCII, INSTR, LENGTH, CHAR_LENGTH'],
-  ['단일행 · 날짜·시간', 'ADDDATE, CURRENT_DATE, DATE, DATEDIFF, DAYNAME, LAST_DAY, SYSDATE'],
-  ['단일행 · 변환', 'CAST, CONVERT, DATE_FORMAT, STR_TO_DATE'],
-  ['단일행 · NULL 관련', 'COALESCE, ISNULL, IFNULL, NULLIF'],
-  ['집계 함수', 'AVG, COUNT, MAX, MIN, SUM, STD'],
-  ['윈도우(분석) 함수', 'RANK, DENSE_RANK, ROW_NUMBER, LEAD, NTILE'],
+const numberCards: FuncCard[] = [
+  { name: 'ABS(숫자)', does: '절댓값. 부호를 떼어 냅니다.', example: 'ABS(-78)', result: '78' },
+  { name: 'ROUND(숫자, m)', does: '소수 m자리까지 남기고 반올림. m이 음수면 정수 쪽(-1 십의 자리, -2 백의 자리)으로 맞춥니다.', example: 'ROUND(4875.75, -2)', result: '4900' },
 ]
-const numberFunctions = [
-  ['ABS(숫자)', '절댓값', 'ABS(-4.5) → 4.5'],
-  ['CEIL(숫자)', '숫자보다 크거나 같은 최소의 정수(올림)', 'CEIL(4.1) → 5'],
-  ['FLOOR(숫자)', '숫자보다 작거나 같은 최대의 정수(내림)', 'FLOOR(4.1) → 4'],
-  ['ROUND(숫자, m)', 'm자리에서 반올림. m이 음수면 정수 부분', 'ROUND(5.36, 1) → 5.4'],
-  ['POWER(숫자, n)', 'n제곱', 'POWER(2, 3) → 8'],
-  ['SQRT(숫자)', '제곱근', 'SQRT(9.0) → 3'],
-  ['SIGN(숫자)', '음수 -1 · 0 · 양수 1', 'SIGN(3.45) → 1'],
+const pickCards: FuncCard[] = [
+  { name: 'LEFT(s, n)', does: '왼쪽에서 n글자를 꺼냅니다.', example: "LEFT('박지성', 1)", result: "'박'" },
+  { name: 'RIGHT(s, n)', does: '오른쪽에서 n글자를 꺼냅니다.', example: "RIGHT('박지성', 2)", result: "'지성'" },
+  { name: 'SUBSTR(s, 시작, 개수)', does: '시작 위치(1부터 셈)부터 개수만큼 꺼냅니다.', example: "SUBSTR('박지성', 2, 1)", result: "'지'" },
 ]
-const stringFunctions = [
-  ['CONCAT(s1, s2, …)', '문자열 연결 · 하나라도 NULL이면 결과 NULL', "CONCAT('마당', ' 서점') → '마당 서점'"],
-  ['LEFT(s, n) / RIGHT(s, n)', '왼쪽 / 오른쪽에서 n글자', "LEFT('박지성', 1) → '박'"],
-  ['SUBSTR(s, n, k)', 'n번째 글자부터 k글자 (1부터 셈)', "SUBSTR('ABCDEFG', 3, 4) → 'CDEF'"],
-  ['REPLACE(s1, s2, s3)', 's1 안의 s2를 모두 s3으로', "REPLACE('JACK & JUE', 'J', 'BL') → 'BLACK & BLUE'"],
-  ['LPAD(s, n, c)', '전체 n글자가 되도록 왼쪽을 c로 채움', "LPAD('Page 1', 10, '*') → '****Page 1'"],
-  ['RPAD(s, n, c)', '전체 n글자가 되도록 오른쪽을 c로 채움', "RPAD('AbC', 5, '*') → 'AbC**'"],
-  ['TRIM(c FROM s)', '양쪽 끝의 c 삭제 · 생략하면 공백', "TRIM('=' FROM '==BROWNING==') → 'BROWNING'"],
-  ['LOWER(s) / UPPER(s)', '소문자 / 대문자로', "UPPER('mr. scott') → 'MR. SCOTT'"],
-  ['LENGTH(s)', '바이트 수 · UTF-8 한글 3바이트', "LENGTH('CANDIDE') → 7"],
-  ['CHAR_LENGTH(s)', '글자 수', "CHAR_LENGTH('데이터') → 3"],
+const changeCards: FuncCard[] = [
+  { name: 'REPLACE(s, 찾을, 바꿀)', does: 's 안의 찾을 문자열을 모두 바꿀 문자열로 바꿉니다. 가운데 글자 가리기에 씁니다.', example: "REPLACE('박지성', '지', '*')", result: "'박*성'" },
+  { name: 'LPAD(s, 전체길이, c)', does: '전체 길이가 될 때까지 왼쪽(바깥쪽)을 c로 채웁니다.', example: "LPAD('지성', 3, '*')", result: "'*지성'" },
+  { name: 'RPAD(s, 전체길이, c)', does: '전체 길이가 될 때까지 오른쪽(바깥쪽)을 c로 채웁니다.', example: "RPAD('박', 3, '*')", result: "'박**'" },
+  { name: 'CONCAT(s1, s2, …)', does: '문자열을 이어 붙입니다. 하나라도 NULL이면 결과 전체가 NULL.', example: "CONCAT('마당', '서점')", result: "'마당서점'" },
 ]
-const dateFunctions = [
-  ['SYSDATE()', 'DATETIME', '현재 날짜와 시간'],
-  ['ADDDATE(날짜, INTERVAL n 단위)', 'DATE', "ADDDATE('2019-02-14', INTERVAL 10 DAY) → 2019-02-24"],
-  ['DATEDIFF(d1, d2)', 'INTEGER', "d1 − d2 일수 · DATEDIFF('2019-02-14', '2019-02-04') → 10"],
-  ['DATE(날짜시간)', 'DATE', "DATE('2003-12-31 01:02:03') → 2003-12-31"],
-  ['STR_TO_DATE(문자열, 형식)', 'DATE', "문자열 → 날짜 · STR_TO_DATE('2019-02-14', '%Y-%m-%d')"],
-  ['DATE_FORMAT(날짜, 형식)', 'STRING', "날짜 → 문자열 · DATE_FORMAT(SYSDATE(), '%Y/%m/%d')"],
+const lengthCards: FuncCard[] = [
+  { name: 'CHAR_LENGTH(s)', does: '글자 수. 한글도 한 글자는 1입니다.', example: "CHAR_LENGTH('축구의 역사')", result: '6' },
+  { name: 'LENGTH(s)', does: '바이트 수. UTF-8에서 한글은 3바이트, 영문·숫자·공백은 1바이트.', example: "LENGTH('축구의 역사')", result: '16 (5×3 + 1)' },
 ]
-const formats = [['%Y', '4자리 연도'], ['%y', '연도 뒤 2자리'], ['%m', '월(01~12)'], ['%M', '월 이름(January)'], ['%d', '일(00~31)'], ['%H', '24시간'], ['%h', '12시간'], ['%i', '분'], ['%s', '초'], ['%W', '요일 이름'], ['%w', '요일 순서(일=0)'], ['%j', '1년 중 날짜']]
+const dateCards: FuncCard[] = [
+  { name: 'SYSDATE()', does: '지금 날짜와 시간.', example: 'SYSDATE()', result: '2026-12-08 13:30:00' },
+  { name: 'ADDDATE(날짜, INTERVAL n 단위)', does: '날짜에 기간을 더합니다. 단위는 DAY · MONTH · YEAR.', example: "ADDDATE('2014-07-01', INTERVAL 10 DAY)", result: '2014-07-11' },
+  { name: 'DATEDIFF(d1, d2)', does: '두 날짜 사이의 일수(d1 − d2).', example: "DATEDIFF('2019-02-14', '2019-02-04')", result: '10' },
+  { name: 'STR_TO_DATE(문자열, 형식)', does: '문자열 → 날짜로 바꿉니다.', example: "STR_TO_DATE('2014-07-07', '%Y-%m-%d')", result: '날짜 2014-07-07' },
+  { name: 'DATE_FORMAT(날짜, 형식)', does: '날짜 → 원하는 모양의 문자열로 바꿉니다.', example: "DATE_FORMAT('2014-07-07', '%Y/%m/%d')", result: "'2014/07/07'" },
+]
+const nullCards: FuncCard[] = [
+  { name: 'IS NULL / IS NOT NULL', does: 'NULL인지 확인합니다. = NULL 로는 찾을 수 없습니다.', example: 'WHERE phone IS NULL', result: '박세리' },
+  { name: 'IFNULL(값, 대신할 값)', does: '값이 NULL이면 대신할 값을 돌려줍니다.', example: "IFNULL(NULL, '연락처없음')", result: "'연락처없음'" },
+]
+const formats = [['%Y', '연도 4자리 (2014)'], ['%m', '월 (07)'], ['%d', '일 (07)'], ['%H', '시 (24시간)'], ['%i', '분'], ['%s', '초']]
 
 function RoundLab() {
   const [digits, setDigits] = useState(1)
@@ -130,62 +121,82 @@ const exercises: Exercise[] = [
   { title: '도서 이름과 도서 이름의 글자 수, 바이트 수를 검색하시오.', answer: 'SELECT bookname, CHAR_LENGTH(bookname) AS 글자수, LENGTH(bookname) AS 바이트수\nFROM Book;', note: `예: ‘${books[0].bookname}’ → 글자 ${chars(books[0].bookname).length}, 바이트 ${bytes(books[0].bookname)} (한글 5 × 3 + 공백 1).` },
 ]
 
+const mapItems = [
+  { title: '내장 함수란', text: '값을 넣으면 계산한 값 하나를 돌려주는 SQL 함수', target: 'fn-overview' },
+  { title: '숫자 함수', text: 'ROUND로 원하는 자리에서 반올림', target: 'fn-number' },
+  { title: '문자 함수', text: '꺼내기 · 바꾸기 · 채우기 · 길이 재기', target: 'fn-string' },
+  { title: '날짜 함수', text: '날짜 더하기, 문자열 ↔ 날짜 바꾸기', target: 'fn-date' },
+  { title: 'NULL 처리', text: 'IS NULL로 찾고 IFNULL로 바꾸기', target: 'fn-null' },
+  { title: '행번호', text: '@변수로 1, 2, 3… 번호 붙이기', target: 'fn-rownum' },
+]
+
 export default function FunctionsPage() {
   const avgByCustomer = customers.filter(c => orders.some(o => o.custid === c.custid)).map(c => { const own = orders.filter(o => o.custid === c.custid); return [c.custid, round(own.reduce((n, o) => n + o.saleprice, 0) / own.length, -2)] })
   const goodSports = books.filter(b => b.publisher === '굿스포츠')
   const surnames = [...new Set(customers.map(c => left(c.name, 1)))].map(s => [s, customers.filter(c => left(c.name, 1) === s).length])
   const unsold = books.filter(b => !orders.some(o => o.bookid === b.bookid))
-  return <><div className="page-heading"><h1>내장 함수 · NULL</h1><p>값을 받아 계산한 결과를 돌려주는 SQL 함수와 NULL 처리 · 기말 범위 시작</p></div>
-    <StudySection id="fn-overview" number="01" title="SQL 내장 함수의 종류">
-      <p className="sql-explanation">SQL 함수는 DBMS가 제공하는 <strong>내장 함수(built-in function)</strong>와 사용자가 직접 만드는 <strong>사용자 정의 함수(user-defined function)</strong>로 나뉜다. 내장 함수는 상수나 속성 이름을 입력값으로 받아 <strong>단일 값</strong>을 결과로 돌려준다.</p>
-      <div className="table-wrap"><table><thead><tr><th scope="col">구분</th><th scope="col">함수</th></tr></thead><tbody>{functionKinds.map(([kind, list]) => <tr key={kind}><th scope="row">{kind}</th><td>{list}</td></tr>)}</tbody></table></div>
-      <p className="dbs-mini">Oracle의 DUAL처럼 MySQL도 FROM 없이 SELECT ABS(-78); 로 계산할 수 있다. 슬라이드의 FROM Dual도 실행된다.</p>
+  const numberQueries: QueryItem[] = [
+    { label: '4-1 · 절댓값', question: '-78과 +78의 절댓값을 구하시오.', sql: 'SELECT ABS(-78), ABS(+78);', result: table(['ABS(-78)', 'ABS(+78)'], [[78, 78]]), note: 'FROM 없이도 계산만 하는 SELECT를 쓸 수 있습니다.' },
+    { label: '4-2 · 반올림', question: '4.875를 소수 첫째 자리까지 반올림하시오.', sql: 'SELECT ROUND(4.875, 1);', result: table(['ROUND(4.875, 1)'], [[4.9]]), note: 'm = 1이므로 소수 첫째 자리까지 남기고 둘째 자리(7)에서 반올림합니다.' },
+    { label: '4-3 · 백 원 단위', question: '고객별 평균 주문 금액을 백 원 단위로 반올림하시오.', sql: "SELECT custid '고객번호', ROUND(SUM(saleprice)/COUNT(*), -2) '평균금액'\nFROM   Orders\nGROUP BY custid;", result: table(['고객번호', '평균금액'], avgByCustomer), note: '장미란(3번)은 31000 ÷ 3 = 10333.3…이고, m = -2라서 백 원 단위로 맞춰 10300이 됩니다.' },
+  ]
+  const stringQueries: QueryItem[] = [
+    { label: '4-4 · REPLACE', question: "도서 제목의 '야구'를 '농구'로 바꿔서 보여 주시오. (테이블 값은 그대로)", sql: "SELECT bookid, REPLACE(bookname, '야구', '농구') bookname, publisher, price\nFROM   Book;", result: table(['bookid', 'bookname', 'publisher', 'price'], books.filter(b => b.bookname.includes('야구')).map(b => [b.bookid, b.bookname.replaceAll('야구', '농구'), b.publisher, b.price])), resultCaption: '결과 중 바뀐 행', note: 'SELECT에서 함수를 쓰면 보여 주는 값만 바뀝니다. 실제 Book 테이블은 UPDATE를 해야 바뀝니다.' },
+    { label: '4-5 · 길이', question: '굿스포츠 도서의 제목, 글자 수, 바이트 수를 구하시오.', sql: "SELECT bookname '제목', CHAR_LENGTH(bookname) '문자수', LENGTH(bookname) '바이트수'\nFROM   Book\nWHERE  publisher = '굿스포츠';", result: table(['제목', '문자수', '바이트수'], goodSports.map(b => [b.bookname, chars(b.bookname).length, bytes(b.bookname)])), note: '한글 한 글자는 3바이트, 공백은 1바이트입니다.' },
+    { label: '4-6 · SUBSTR', question: '성(첫 글자)이 같은 고객이 몇 명인지 구하시오.', sql: "SELECT SUBSTR(name, 1, 1) '성', COUNT(*) '인원'\nFROM   Customer\nGROUP BY SUBSTR(name, 1, 1);", result: table(['성', '인원'], surnames), note: 'SUBSTR(name, 1, 1)로 첫 글자를 꺼낸 뒤 그 값으로 묶습니다.' },
+  ]
+  const dateQueries: QueryItem[] = [
+    { label: '4-7 · ADDDATE', question: '주문일로부터 10일 후 매출을 확정한다. 각 주문의 확정 일자를 구하시오.', sql: "SELECT orderid '주문번호', orderdate '주문일',\n       ADDDATE(orderdate, INTERVAL 10 DAY) '확정'\nFROM   Orders;", result: table(['주문번호', '주문일', '확정'], orders.map(o => [o.orderid, o.orderdate, addDays(o.orderdate, 10)])), note: 'INTERVAL 뒤에 숫자와 단위를 씁니다. 월이 넘어가도 알아서 계산합니다.' },
+    { label: '4-8 · 형식', question: '2014년 7월 7일에 주문받은 주문을 보이시오.', sql: "SELECT orderid '주문번호', STR_TO_DATE(orderdate, '%Y-%m-%d') '주문일',\n       custid '고객번호', bookid '도서번호'\nFROM   Orders\nWHERE  orderdate = DATE_FORMAT('20140707', '%Y%m%d');", result: table(['주문번호', '주문일', '고객번호', '도서번호'], orders.filter(o => o.orderdate === '2014-07-07').map(o => [o.orderid, o.orderdate, o.custid, o.bookid])), note: '형식 문자 %Y·%m·%d는 연·월·일입니다. 변환 방향만 정확히 기억하면 됩니다.' },
+    { label: '4-9 · SYSDATE', question: 'DBMS 서버의 현재 날짜와 시간을 확인하시오.', sql: "SELECT SYSDATE(),\n       DATE_FORMAT(SYSDATE(), '%Y/%m/%d %M %h:%s') 'SYSDATE_1';", note: '실행하는 순간의 시각이 나오므로 결과는 매번 다릅니다.' },
+  ]
+  const rowQueries: QueryItem[] = [
+    { label: '4-11 · 앞의 두 명', question: '고객 목록에서 고객번호, 이름, 전화번호를 앞의 두 명만 보이시오.', sql: "SET @seq := 0;\nSELECT (@seq := @seq + 1) '순번', custid, name, phone\nFROM   Customer\nWHERE  @seq < 2;", result: table(['순번', 'custid', 'name', 'phone'], customers.slice(0, 2).map((c, i) => [i + 1, c.custid, c.name, c.phone])), note: '@seq를 0으로 시작해 행마다 1씩 늘립니다. @seq가 2가 되면 WHERE 조건이 거짓이라 멈춥니다.' },
+    { label: '수업 예제 · 안 팔린 책', question: '한 번도 팔리지 않은 도서에 1번부터 번호를 붙여 보이시오.', sql: 'SET @num := 0;\nSELECT (@num := @num + 1) AS 번호, bookname, price\nFROM   Book\nWHERE  bookid NOT IN (SELECT bookid FROM Orders);', result: table(['번호', 'bookname', 'price'], unsold.map((b, i) => [i + 1, b.bookname, b.price])), note: '부속질의로 팔린 책을 빼고, 남은 행마다 번호를 붙입니다. SET을 다시 실행하지 않으면 번호가 이어서 커집니다.' },
+  ]
+  return <><div className="page-heading"><h1>내장 함수 · NULL</h1><p>값을 넣으면 계산한 결과 하나를 돌려주는 SQL 함수와 NULL 처리</p></div>
+    <LessonMap items={mapItems} exam="함수의 결과값을 맞히는 문제(ROUND 자리수, 글자 수·바이트 수, LPAD·RPAD), 이름·전화번호를 *로 가리는 SELECT, IFNULL과 IS NULL이 자주 나옵니다." />
+    <StudySection id="fn-overview" number="01" title="내장 함수란">
+      <p className="sql-explanation">함수는 <strong>값을 넣으면 계산한 값 하나를 돌려주는</strong> 도구입니다. DBMS에 처음부터 들어 있는 것을 <strong>내장 함수</strong>, 사용자가 직접 만드는 것을 사용자 정의 함수라고 합니다. SELECT 절, WHERE 절 어디든 값 자리에 쓸 수 있습니다.</p>
+      <div className="dbs-pair">{[['숫자 함수', 'ABS · ROUND'], ['문자 함수', 'LEFT · RIGHT · SUBSTR · REPLACE · LPAD · RPAD · CONCAT · LENGTH · CHAR_LENGTH'], ['날짜 함수', 'SYSDATE · ADDDATE · DATEDIFF · STR_TO_DATE · DATE_FORMAT'], ['NULL 함수', 'IFNULL']].map(([title, list]) => <article key={title}><h3>{title}</h3><p>{list}</p></article>)}</div>
+      <p className="dbs-mini">수업 슬라이드에는 더 많은 함수가 나오지만 이 단원은 수업 질의와 시험에 쓰는 함수만 정리했습니다. MySQL은 FROM 없이 SELECT ABS(-78); 처럼 계산만 할 수 있습니다.</p>
     </StudySection>
-    <StudySection id="fn-number" number="02" title="숫자 함수">
-      <div className="table-wrap"><table><thead><tr><th scope="col">함수</th><th scope="col">설명</th><th scope="col">예</th></tr></thead><tbody>{numberFunctions.map(([name, text, sample]) => <tr key={name}><th scope="row"><code>{name}</code></th><td>{text}</td><td>{sample}</td></tr>)}</tbody></table></div>
+    <StudySection id="fn-number" number="02" title="숫자 함수 · ROUND로 자리 맞추기">
+      <FuncCards items={numberCards} />
       <RoundLab />
-      <SqlCode>{"-- 질의 4-1  -78과 +78의 절댓값\nSELECT ABS(-78), ABS(+78);          -- 78, 78\n\n-- 질의 4-2  4.875를 소수 첫째 자리까지 반올림\nSELECT ROUND(4.875, 1);             -- 4.9\n\n-- 질의 4-3  고객별 평균 주문 금액을 백 원 단위로 반올림\nSELECT custid '고객번호', ROUND(SUM(saleprice)/COUNT(*), -2) '평균금액'\nFROM   Orders\nGROUP BY custid;"}</SqlCode>
-      <SqlTable caption="질의 4-3 결과" data={table(['고객번호', '평균금액'], avgByCustomer)} />
-      <p className="sql-explanation">장미란(3번)은 31000 ÷ 3 = 10333.3…이고, 백 원 단위로 반올림해 10300이 된다.</p>
+      <QueryPicker title="수업 질의로 확인하기" items={numberQueries} />
     </StudySection>
-    <StudySection id="fn-string" number="03" title="문자 함수">
-      <div className="table-wrap"><table><thead><tr><th scope="col">함수</th><th scope="col">설명</th><th scope="col">예</th></tr></thead><tbody>{stringFunctions.map(([name, text, sample]) => <tr key={name}><th scope="row"><code>{name}</code></th><td>{text}</td><td>{sample}</td></tr>)}</tbody></table></div>
+    <StudySection id="fn-string" number="03" title="문자 함수 · 꺼내기 · 바꾸기 · 채우기 · 길이">
+      <h3 className="subheading">① 일부만 꺼내기</h3>
+      <FuncCards items={pickCards} />
+      <h3 className="subheading">② 바꾸기 · 채우기 · 잇기</h3>
+      <FuncCards items={changeCards} />
       <ExamPoint title="수업 강조">
-        <p><strong>LPAD·RPAD는 문자열의 바깥쪽만 채울 수 있다.</strong> 가운데 글자만 바꾸려면 <code>REPLACE(name, SUBSTR(name, 2, 1), '*')</code>처럼 REPLACE를 쓴다.</p>
-        <p>LPAD(s, n, c)의 n은 <strong>채운 뒤의 전체 길이</strong>다. 채울 개수가 아니다. 원래 문자열이 n보다 길면 n글자로 잘린다: LPAD('Page 1', 3, '*') → 'Pag'.</p>
-        <p>CONCAT의 인수 중 하나라도 NULL이면 결과 전체가 NULL이다.</p>
+        <p><strong>LPAD·RPAD는 바깥쪽만 채웁니다.</strong> 가운데 글자를 가리려면 <code>REPLACE(name, SUBSTR(name, 2, 1), '*')</code>처럼 REPLACE를 씁니다.</p>
+        <p>LPAD의 두 번째 값은 <strong>채운 뒤의 전체 길이</strong>입니다. 원래 문자열이 더 길면 잘립니다: <code>RPAD('database', 4, '*')</code> → 'data'.</p>
       </ExamPoint>
+      <h3 className="subheading">③ 길이 재기</h3>
+      <FuncCards items={lengthCards} />
       <StringLab />
-      <SqlCode>{"-- 질의 4-4  '야구'를 '농구'로 바꿔 보이기 (테이블 값은 그대로)\nSELECT bookid, REPLACE(bookname, '야구', '농구') bookname, publisher, price\nFROM   Book;"}</SqlCode>
-      <SqlTable caption="질의 4-4 결과 중 바뀐 행" data={table(['bookid', 'bookname', 'publisher', 'price'], books.filter(b => b.bookname.includes('야구')).map(b => [b.bookid, b.bookname.replaceAll('야구', '농구'), b.publisher, b.price]))} />
-      <SqlCode>{"-- 질의 4-5  굿스포츠 도서의 제목, 글자 수, 바이트 수\nSELECT bookname '제목', CHAR_LENGTH(bookname) '문자수', LENGTH(bookname) '바이트수'\nFROM   Book\nWHERE  publisher = '굿스포츠';"}</SqlCode>
-      <SqlTable caption="질의 4-5 결과" data={table(['제목', '문자수', '바이트수'], goodSports.map(b => [b.bookname, chars(b.bookname).length, bytes(b.bookname)]))} />
-      <SqlCode>{"-- 질의 4-6  같은 성을 가진 고객 수\nSELECT SUBSTR(name, 1, 1) '성', COUNT(*) '인원'\nFROM   Customer\nGROUP BY SUBSTR(name, 1, 1);"}</SqlCode>
-      <SqlTable caption="질의 4-6 결과" data={table(['성', '인원'], surnames)} />
+      <QueryPicker title="수업 질의로 확인하기" items={stringQueries} />
     </StudySection>
-    <StudySection id="fn-date" number="04" title="날짜 · 시간 함수">
-      <div className="table-wrap"><table><thead><tr><th scope="col">함수</th><th scope="col">반환형</th><th scope="col">설명 · 예</th></tr></thead><tbody>{dateFunctions.map(([name, type, text]) => <tr key={name}><th scope="row"><code>{name}</code></th><td>{type}</td><td>{text}</td></tr>)}</tbody></table></div>
-      <div className="table-wrap"><table><caption>format 지정자</caption><thead><tr><th scope="col">지정자</th><th scope="col">의미</th><th scope="col">지정자</th><th scope="col">의미</th></tr></thead><tbody>{formats.filter((_, i) => i % 2 === 0).map((item, i) => <tr key={item[0]}><th scope="row"><code>{item[0]}</code></th><td>{item[1]}</td><th scope="row"><code>{formats[i * 2 + 1][0]}</code></th><td>{formats[i * 2 + 1][1]}</td></tr>)}</tbody></table></div>
-      <SqlCode>{"-- 질의 4-7  주문일로부터 10일 후 매출 확정일\nSELECT orderid '주문번호', orderdate '주문일',\n       ADDDATE(orderdate, INTERVAL 10 DAY) '확정'\nFROM   Orders;"}</SqlCode>
-      <SqlTable caption="질의 4-7 결과" data={table(['주문번호', '주문일', '확정'], orders.map(o => [o.orderid, o.orderdate, addDays(o.orderdate, 10)]))} />
-      <SqlCode>{"-- 질의 4-8  2014년 7월 7일 주문\nSELECT orderid '주문번호', STR_TO_DATE(orderdate, '%Y-%m-%d') '주문일',\n       custid '고객번호', bookid '도서번호'\nFROM   Orders\nWHERE  orderdate = DATE_FORMAT('20140707', '%Y%m%d');\n\n-- 질의 4-9  현재 날짜와 시간\nSELECT SYSDATE(), DATE_FORMAT(SYSDATE(), '%Y/%m/%d %M %h:%s') 'SYSDATE_1';"}</SqlCode>
-      <SqlTable caption="질의 4-8 결과" data={table(['주문번호', '주문일', '고객번호', '도서번호'], orders.filter(o => o.orderdate === '2014-07-07').map(o => [o.orderid, o.orderdate, o.custid, o.bookid]))} />
-      <ExamPoint><p>변환 방향을 헷갈리지 않는다. <strong>STR_TO_DATE: 문자열 → 날짜</strong>, <strong>DATE_FORMAT: 날짜 → 문자열</strong>. 날짜 더하기는 <code>ADDDATE(날짜, INTERVAL 숫자 DAY)</code>처럼 INTERVAL과 단위를 함께 쓴다.</p></ExamPoint>
+    <StudySection id="fn-date" number="04" title="날짜 함수 · 더하기와 바꾸기">
+      <FuncCards items={dateCards} />
+      <ExamPoint><p>방향을 헷갈리지 않기: <strong>STR_TO_DATE는 문자열 → 날짜</strong>, <strong>DATE_FORMAT은 날짜 → 문자열</strong>. 날짜 더하기는 <code>ADDDATE(날짜, INTERVAL 10 DAY)</code>처럼 INTERVAL과 단위를 함께 씁니다.</p></ExamPoint>
+      <div className="final-chip-row" aria-label="자주 쓰는 형식 문자">{formats.map(([code, meaning]) => <span key={code}><b>{code}</b> {meaning}</span>)}</div>
+      <QueryPicker title="수업 질의로 확인하기" items={dateQueries} />
     </StudySection>
-    <StudySection id="fn-null" number="05" title="NULL 값 처리">
-      <div className="dbs-pair"><article><h3>NULL이란</h3><p>아직 지정되지 않은 값. 0, ''(빈 문자), ' '(공백)과 다른 특별한 값이다. 비교 연산자로 비교할 수 없고, NULL과 연산하면 결과도 NULL이다.</p></article><article><h3>집계 함수 주의점</h3><p>NULL + 숫자 = NULL. 집계할 때 NULL인 행은 빠진다. 해당 행이 하나도 없으면 SUM·AVG는 NULL, COUNT는 0이다.</p></article></div>
+    <StudySection id="fn-null" number="05" title="NULL 처리 · 찾기와 바꾸기">
+      <div className="dbs-pair"><article><h3>NULL은 ‘아직 모르는 값’</h3><p>0도, 빈 문자 ''도, 공백 ' '도 아닙니다. 그래서 = 로 비교할 수 없고, NULL과 계산하면 결과도 NULL입니다.</p></article><article><h3>집계할 때는 빠진다</h3><p>SUM·AVG·COUNT(열)은 NULL 행을 빼고 계산합니다. COUNT(*)만 NULL 행까지 셉니다. 행이 하나도 없으면 SUM·AVG는 NULL, COUNT는 0입니다.</p></article></div>
+      <FuncCards items={nullCards} />
       <NullLab />
-      <SyntaxBox>{"IFNULL(속성, 값)   -- 속성 값이 NULL이면 '값'으로 대치\nCOALESCE(a, b, c)  -- 처음으로 NULL이 아닌 값"}</SyntaxBox>
-      <SqlCode>{"-- 질의 4-10  전화번호가 없는 고객은 '연락처없음'\nSELECT name '이름', IFNULL(phone, '연락처없음') '전화번호'\nFROM   Customer;"}</SqlCode>
-      <SqlTable caption="질의 4-10 결과" data={table(['이름', '전화번호'], customers.map(c => [c.name, c.phone ?? '연락처없음']))} />
+      <QueryPicker title="수업 질의로 확인하기" items={[{ label: '4-10', question: "전화번호가 없는 고객은 '연락처없음'으로 보이시오.", sql: "SELECT name '이름', IFNULL(phone, '연락처없음') '전화번호'\nFROM   Customer;", result: table(['이름', '전화번호'], customers.map(c => [c.name, c.phone ?? '연락처없음'])), note: '박세리의 phone이 NULL이라 IFNULL이 연락처없음으로 바꿨습니다. 나머지 고객은 원래 값 그대로입니다.' }]} />
     </StudySection>
-    <StudySection id="fn-rownum" number="06" title="행번호 출력 · 변수">
-      <p className="sql-explanation">내장 함수는 아니지만 자주 쓰는 문법이다. MySQL 변수는 이름 앞에 <strong>@</strong>를 붙이고, 값을 넣을 때 <strong>SET</strong>과 <strong>:=</strong>를 사용한다. 먼저 0으로 초기화한 뒤 행마다 1씩 더한다.</p>
-      <SqlCode>{"-- 질의 4-11  고객 목록에서 앞의 두 명만\nSET @seq := 0;\nSELECT (@seq := @seq + 1) '순번', custid, name, phone\nFROM   Customer\nWHERE  @seq < 2;"}</SqlCode>
-      <SqlTable caption="질의 4-11 결과" data={table(['순번', 'custid', 'name', 'phone'], customers.slice(0, 2).map((c, i) => [i + 1, c.custid, c.name, c.phone]))} />
-      <SqlCode>{"-- 수업 예제  한 번도 팔지 않은 도서에 1번부터 번호 붙이기\nSET @num := 0;\nSELECT (@num := @num + 1) AS 번호, bookname, price\nFROM   Book\nWHERE  bookid NOT IN (SELECT bookid FROM Orders);"}</SqlCode>
-      <SqlTable caption="수업 예제 결과" data={table(['번호', 'bookname', 'price'], unsold.map((b, i) => [i + 1, b.bookname, b.price]))} />
-      <p className="dbs-mini">SET을 다시 실행하지 않고 SELECT만 반복하면 번호가 이어서 증가한다. 매번 SET @num := 0; 부터 실행한다. SELECT 안에서 변수에 대입하는 방식은 MySQL 8에서 비권장이고 WHERE와의 평가 순서가 보장되지 않는다. 실무에서는 ROW_NUMBER() OVER (ORDER BY custid)와 LIMIT을 쓰지만, 시험은 수업 문법으로 답한다.</p>
+    <StudySection id="fn-rownum" number="06" title="행번호 붙이기 · @변수">
+      <p className="sql-explanation">함수는 아니지만 같이 배운 문법입니다. 변수 이름 앞에 <strong>@</strong>를 붙이고, <strong>SET @변수 := 0;</strong>으로 먼저 0을 넣은 뒤 SELECT에서 행마다 1씩 더합니다.</p>
+      <div className="sql-clause-flow"><span>SET @seq := 0;</span><span>첫 행: @seq = 1</span><span>둘째 행: @seq = 2</span><span>…</span></div>
+      <QueryPicker title="번호 붙이는 질의" items={rowQueries} />
+      <p className="dbs-mini">SELECT 안에서 변수에 값을 넣는 방식은 MySQL 8에서 권장하지 않고, 실무에서는 ROW_NUMBER() OVER (...)를 씁니다. 시험은 수업 문법으로 답하면 됩니다.</p>
     </StudySection>
     <StudySection id="fn-exercises" number="07" title="직접 써보기 · 9주차 수업 문제"><Exercises items={exercises} /></StudySection>
   </>

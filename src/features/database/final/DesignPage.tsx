@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode } from '../sql/components/SqlLessonParts'
-import { ExamPoint, Exercises, StepButtons } from './FinalParts'
-import type { Exercise } from './FinalParts'
+import { ExamPoint, Exercises, FuncCards, LessonMap, QueryPicker, StepButtons } from './FinalParts'
+import type { Exercise, FuncCard } from './FinalParts'
 
 const steps = [
   ['1단계', '요구 사항 분석', '데이터베이스의 용도 파악', '요구 사항 명세서'],
@@ -113,12 +113,31 @@ const exercises: Exercise[] = [
   { title: '요구 사항 명세서에서 개체와 관계를 추출하는 방법을 쓰시오.', answer: '개체: 업무와 관련이 깊은 의미 있는 명사를 찾는다.\n  - 일반적이고 광범위한 명사는 제외\n  - 같은 의미의 명사는 대표 하나만\n  - 찾은 명사를 개체와 속성으로 분류\n관계: 개체 간 연관성을 표현한 동사를 찾는다.\n  - 같은 의미의 동사는 대표 하나만\n  - 매핑 카디널리티(1:1, 1:n, n:m)와 참여 특성(필수/선택)을 결정', note: '“입력해야 한다”, “부여된다”, “식별한다”는 개체 사이의 관계가 아니므로 관계로 뽑지 않는다.' },
 ]
 
+const mapItems = [
+  { title: '설계 5단계', text: '분석 → 개념 → 논리 → 물리 → 구현', target: 'design-steps' },
+  { title: '요구 사항 분석', text: '무엇을 저장할지 조사해 명세서로', target: 'design-requirements' },
+  { title: '개념적 설계', text: '명사는 개체·속성, 동사는 관계 → E-R 다이어그램', target: 'design-conceptual' },
+  { title: '논리적 설계', text: 'E-R 다이어그램 → 릴레이션 (변환 규칙 1~5)', target: 'design-logical' },
+  { title: '한빛 마트 결과', text: '규칙을 하나씩 적용해 릴레이션 5개 완성', target: 'design-result' },
+  { title: '물리적 설계 · 구현', text: '저장 구조 정하고 CREATE TABLE', target: 'design-physical' },
+]
+const ruleCards: FuncCard[] = [
+  { name: '규칙 1 · 모든 개체', does: '개체 하나 → 릴레이션 하나. 키 속성이 기본키. 복합 속성은 단순 속성만 넣습니다.', example: '학생(학번, 이름)', result: '학생(학번 PK, 이름)' },
+  { name: '규칙 2 · 다대다(n:m)', does: '관계를 새 릴레이션으로. 양쪽 기본키를 외래키로 가져와 묶어서 기본키. 관계 속성도 넣습니다.', example: '학생 n:m 과목, 관계 수강(성적)', result: '수강(학번 FK, 과목번호 FK, 성적) · PK (학번, 과목번호)' },
+  { name: '규칙 3-1 · 일대다(1:n)', does: '새 릴레이션 없음. 1쪽의 기본키를 n쪽에 외래키로 넣습니다. 관계 속성도 n쪽에.', example: '학과 1 : 교수 n', result: '교수(교수번호, 이름, 학과번호 FK)' },
+  { name: '규칙 3-2 · 약한 개체', does: '3-1처럼 외래키를 받고, 그 외래키 + 자기 부분키를 묶어 기본키로 합니다.', example: '비행기 1 : 좌석 n (좌석은 약한 개체)', result: '좌석(비행기번호 FK, 좌석번호, 등급) · PK (비행기번호, 좌석번호)' },
+  { name: '규칙 4 · 일대일(1:1)', does: '4-1 일반: 서로의 기본키를 외래키로 주고받음. 4-2 한쪽만 필수 참여: 필수 쪽만 외래키. 4-3 둘 다 필수: 하나로 합침.', example: '남자 1:1 여자 (결혼, 4-1 일반)', result: '남자(남자번호, …, 여자번호 FK) · 여자(여자번호, …, 남자번호 FK)' },
+  { name: '규칙 5 · 다중 값 속성', does: '값이 여러 개인 속성은 따로 떼어 새 릴레이션. 원래 기본키(FK) + 그 속성을 묶어 기본키.', example: '사원의 부하직원(여러 명)', result: '사원_부하직원(사원번호 FK, 부하직원) · PK 둘 다' },
+]
+
 export default function DesignPage() {
-  return <><div className="page-heading"><h1>데이터베이스 설계</h1><p>요구 사항을 E-R 다이어그램으로, E-R 다이어그램을 릴레이션으로 · 14주차</p></div>
+  return <><div className="page-heading"><h1>데이터베이스 설계</h1><p>요구 사항을 E-R 다이어그램으로, E-R 다이어그램을 릴레이션으로</p></div>
+    <LessonMap items={mapItems} exam="설계 5단계 순서와 각 단계의 결과물, 요구 사항 문장을 릴레이션으로 바꾸는 서술형(기본키·외래키 표시), 일대다·다대다·약한 개체·다중 값 속성 변환이 나옵니다." />
     <StudySection id="design-steps" number="01" title="데이터베이스 설계 5단계">
       <p className="sql-explanation"><strong>데이터베이스 설계</strong>는 사용자의 다양한 요구 사항을 고려하여 데이터베이스를 생성하는 과정이다. 관계 데이터베이스는 대표적으로 <strong>E-R 모델과 릴레이션 변환 규칙</strong>을 이용해 설계한다. 오류를 발견하면 이전 단계로 돌아가 바꿀 수 있다.</p>
       <div className="table-wrap"><table><thead><tr><th scope="col">단계</th><th scope="col">이름</th><th scope="col">주요 작업</th><th scope="col">결과물</th></tr></thead><tbody>{steps.map(([no, name, work, output]) => <tr key={no} className={no === '2단계' || no === '3단계' ? 'final-core-row' : ''}><td>{no}</td><th scope="row">{name}</th><td>{work}</td><td>{output}</td></tr>)}</tbody></table></div>
-      <p className="dbs-mini">2단계 개념적 설계와 3단계 논리적 설계가 핵심 단계이다.</p>
+      <div className="sql-clause-flow"><span>요구 사항 명세서</span><span>E-R 다이어그램</span><span>릴레이션 스키마</span><span>물리적 스키마</span><span>실제 DB</span></div>
+      <p className="dbs-mini">2단계 개념적 설계와 3단계 논리적 설계가 핵심이다. 각 단계의 결과물이 다음 단계의 입력이 된다.</p>
     </StudySection>
     <StudySection id="design-requirements" number="02" title="1단계 · 요구 사항 분석">
       <div className="dbs-pair"><article><h3>목적</h3><p>사용자의 요구 사항을 수집·분석해 개발할 데이터베이스의 용도를 파악한다. 업무에 필요한 데이터와 그 데이터에 필요한 처리를 고려한다.</p></article><article><h3>주요 작업 · 결과물</h3><p>주요 사용자의 범위 결정 → 업무 분석 → 면담·설문 조사·업무 문서 분석으로 요구 사항 수집 → <strong>요구 사항 명세서</strong> 작성.</p></article></div>
@@ -131,16 +150,7 @@ export default function DesignPage() {
     </StudySection>
     <StudySection id="design-logical" number="04" title="3단계 · 논리적 설계 · 릴레이션 변환 규칙">
       <p className="sql-explanation">개념적 스키마(E-R 다이어그램)를 DBMS에 적합한 <strong>릴레이션 스키마</strong>로 바꾼다. 이후 속성의 데이터 타입, 길이, 널 허용 여부, 기본값, 제약조건을 정하고 <strong>테이블 명세서</strong>로 문서화한다. 규칙은 순서대로 적용하고 해당하지 않는 규칙은 건너뛴다.</p>
-      <div className="table-wrap"><table><thead><tr><th scope="col">규칙</th><th scope="col">변환 방법</th></tr></thead><tbody>
-        <tr><th scope="row">1. 모든 개체 → 릴레이션</th><td>개체 이름 → 릴레이션 이름, 속성 → 속성, 키 속성 → 기본키. 복합 속성은 이를 이루는 단순 속성만 넣는다.</td></tr>
-        <tr><th scope="row">2. 다대다(n:m) 관계 → 릴레이션</th><td>관계 이름 → 릴레이션 이름, 관계 속성 → 속성. 참여 개체의 기본키를 외래키로 넣고, <strong>외래키들을 조합해 기본키</strong>로 한다.</td></tr>
-        <tr><th scope="row">3-1. 일대다(1:n) → 외래키</th><td>1측 개체의 기본키를 <strong>n측 릴레이션에 외래키</strong>로 넣는다. 관계 속성도 n측에 넣는다.</td></tr>
-        <tr><th scope="row">3-2. 약한 개체의 일대다</th><td>3-1과 같이 넣되, n측(약한 개체) 릴레이션은 <strong>외래키를 포함해 기본키</strong>를 지정한다.</td></tr>
-        <tr><th scope="row">4-1. 일반적인 일대일</th><td>두 릴레이션이 서로의 기본키를 외래키로 주고받는다. 불필요한 중복이 생길 수 있다.</td></tr>
-        <tr><th scope="row">4-2. 한쪽만 필수 참여</th><td>필수적으로 참여하는 개체의 릴레이션만 외래키를 받는다.</td></tr>
-        <tr><th scope="row">4-3. 모두 필수 참여</th><td>두 개체를 릴레이션 하나로 합친다.</td></tr>
-        <tr><th scope="row">5. 다중 값 속성 → 릴레이션</th><td>다중 값 속성과 원래 개체의 기본키(외래키)로 새 릴레이션을 만들고, 둘을 조합해 기본키로 한다.</td></tr>
-      </tbody></table></div>
+      <FuncCards items={ruleCards} />
       <ExamPoint><p>일대다는 <strong>새 릴레이션을 만들지 않는다</strong>. 외래키는 항상 <strong>n쪽</strong>에 들어간다. 다대다만 관계가 릴레이션이 된다.</p></ExamPoint>
     </StudySection>
     <StudySection id="design-result" number="05" title="한빛 마트 변환 결과">
@@ -150,8 +160,11 @@ export default function DesignPage() {
     </StudySection>
     <StudySection id="design-physical" number="06" title="4·5단계 · 물리적 설계와 구현">
       <div className="dbs-pair"><article><h3>4단계 물리적 설계</h3><p>하드웨어나 운영체제의 특성을 고려해 인덱스 구조, 내부 저장 구조 등 물리적인 구조를 설계한다.</p></article><article><h3>5단계 구현</h3><p>테이블 명세서에 따라 작성한 SQL 문을 DBMS에서 실행해 데이터베이스를 실제로 생성한다.</p></article></div>
-      <SqlCode>{"-- 그림 8-50  회원 릴레이션 구현\nCREATE TABLE 회원 (\n  회원아이디 VARCHAR(20) NOT NULL,\n  비밀번호   VARCHAR(20) NOT NULL,\n  이름       VARCHAR(10) NOT NULL,\n  나이       INT,\n  직업       VARCHAR(20),\n  등급       VARCHAR(10) NOT NULL DEFAULT 'silver',\n  적립금     INT         NOT NULL DEFAULT 0,\n  PRIMARY KEY (회원아이디),\n  CHECK (나이 >= 0),\n  CHECK (등급 IN ('silver', 'gold', 'vip'))\n);\n\n-- 주문 릴레이션: 외래키 두 개를 묶은 기본키\nCREATE TABLE 주문 (\n  회원아이디 VARCHAR(20) NOT NULL,\n  상품번호   CHAR(3)     NOT NULL,\n  주문번호   CHAR(3)     NOT NULL,\n  주문수량   INT,\n  배송지     VARCHAR(30),\n  주문일자   DATE,\n  PRIMARY KEY (회원아이디, 상품번호),\n  FOREIGN KEY (회원아이디) REFERENCES 회원(회원아이디),\n  FOREIGN KEY (상품번호) REFERENCES 상품(상품번호)\n);"}</SqlCode>
-      <p className="dbs-mini">주문 테이블의 자료형은 설명을 위해 정한 예시이다. 테이블 만들기·제약조건은 SQL 기초 단원에서 다시 볼 수 있다.</p>
+      <QueryPicker title="릴레이션을 CREATE TABLE로 구현" items={[
+        { label: '회원 · 그림 8-50', question: '회원 릴레이션을 테이블로 만드시오. 등급 기본값은 silver, 적립금 기본값은 0이다.', sql: "CREATE TABLE 회원 (\n  회원아이디 VARCHAR(20) NOT NULL,\n  비밀번호   VARCHAR(20) NOT NULL,\n  이름       VARCHAR(10) NOT NULL,\n  나이       INT,\n  직업       VARCHAR(20),\n  등급       VARCHAR(10) NOT NULL DEFAULT 'silver',\n  적립금     INT         NOT NULL DEFAULT 0,\n  PRIMARY KEY (회원아이디),\n  CHECK (나이 >= 0),\n  CHECK (등급 IN ('silver', 'gold', 'vip'))\n);", note: '테이블 명세서의 자료형·NULL 허용·기본값·제약조건을 그대로 옮깁니다.' },
+        { label: '주문 · 복합 기본키', question: '다대다 관계에서 나온 주문 릴레이션을 테이블로 만드시오.', sql: 'CREATE TABLE 주문 (\n  회원아이디 VARCHAR(20) NOT NULL,\n  상품번호   CHAR(3)     NOT NULL,\n  주문번호   CHAR(3)     NOT NULL,\n  주문수량   INT,\n  배송지     VARCHAR(30),\n  주문일자   DATE,\n  PRIMARY KEY (회원아이디, 상품번호),\n  FOREIGN KEY (회원아이디) REFERENCES 회원(회원아이디),\n  FOREIGN KEY (상품번호) REFERENCES 상품(상품번호)\n);', note: '규칙 2대로 외래키 두 개를 묶어 기본키로 합니다. 자료형은 설명을 위한 예시입니다.' },
+      ]} />
+      <p className="dbs-mini">테이블 만들기·제약조건은 SQL 기초 단원에서 다시 볼 수 있다.</p>
     </StudySection>
     <StudySection id="design-exercises" number="07" title="직접 써보기 · 설계"><Exercises items={exercises} /></StudySection>
   </>

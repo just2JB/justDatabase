@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode, SqlTable } from '../sql/components/SqlLessonParts'
 import type { SqlResult } from '../sql/data/sqlLessonData'
-import { ExamPoint, Exercises, StepButtons, SyntaxBox } from './FinalParts'
-import type { Exercise } from './FinalParts'
+import { ExamPoint, Exercises, LessonMap, QueryPicker, StepButtons, WriteOrder } from './FinalParts'
+import type { Exercise, QueryItem } from './FinalParts'
 
 const table = (columns: string[], rows: SqlResult['rows']): SqlResult => ({ columns, rows })
 
@@ -88,76 +88,107 @@ const exercises: Exercise[] = [
   { title: '과목 테이블의 시수 합계를 OUT 매개변수로 돌려주는 프로시저를 만들고 결과를 확인하시오.', answer: 'DELIMITER //\nCREATE PROCEDURE sumcredit (OUT creditsum INT)\nBEGIN\n  SELECT SUM(시수) INTO creditsum\n  FROM 과목\n  WHERE 시수 IS NOT NULL;\nEND //\nDELIMITER ;\n\nCALL sumcredit(@myvalue);\nSELECT @myvalue;', note: 'OUT 매개변수에는 @변수를 넘겨 받는다. 호출 뒤 SELECT @myvalue;로 값을 확인한다.' },
 ]
 
+const mapItems = [
+  { title: 'DELIMITER', text: '본문 안의 ; 때문에 구분자를 잠시 //로', target: 'prog-delimiter' },
+  { title: '트리거란', text: 'INSERT·UPDATE·DELETE가 일어나면 자동 실행', target: 'trigger-concept' },
+  { title: 'OLD와 NEW', text: '바뀌기 전 값과 바뀐 뒤 값', target: 'trigger-oldnew' },
+  { title: '트리거 예제', text: '삭제하면 백업 · 성별 인원수 갱신', target: 'trigger-backup' },
+  { title: '중첩 트리거', text: '트리거가 다른 트리거를 실행 · 실패하면 모두 취소', target: 'trigger-nested' },
+  { title: '프로시저란', text: '이름을 붙여 저장한 SQL 묶음 · CALL로 실행', target: 'proc-concept' },
+  { title: '입력·수정·삭제·검색', text: 'P_TEST01 ~ P_TEST04', target: 'proc-crud' },
+  { title: 'DECLARE · IF', text: '있으면 수정, 없으면 삽입 · OUT으로 돌려주기', target: 'proc-control' },
+]
+
+const triggerQueries: QueryItem[] = [
+  { label: '삭제하면 백업', question: 'chat에서 메시지를 삭제하면, 지워지기 직전의 내용을 chatBackup에 자동으로 옮기시오.', sql: 'DELIMITER //\nCREATE TRIGGER autoBackup\nBEFORE DELETE ON chat\nFOR EACH ROW\nBEGIN\n  INSERT INTO chatBackup VALUES (OLD.id, OLD.answer);\nEND //\nDELIMITER ;', note: '삭제 이벤트이므로 지워지는 행은 OLD로 읽습니다. 사용자는 DELETE만 실행하고, 백업 INSERT는 트리거가 대신 실행합니다. 아래에서 직접 지워 보세요.' },
+  { label: '성별 인원수', question: '학생이 삽입되면 성별에 따라 남녀학생총수 테이블의 인원수를 1 늘리시오.', sql: "DELIMITER //\nCREATE TRIGGER AfterInsertStu\nAFTER INSERT ON 학생\nFOR EACH ROW\nBEGIN\n  IF (NEW.성별 = '남') THEN\n    UPDATE 남녀학생총수 SET 인원수 = 인원수 + 1 WHERE 성별 = '남';\n  ELSEIF (NEW.성별 = '여') THEN\n    UPDATE 남녀학생총수 SET 인원수 = 인원수 + 1 WHERE 성별 = '여';\n  END IF;\nEND //\nDELIMITER ;", note: '삽입된 학생의 성별은 NEW.성별입니다. 트리거 안에서도 IF … THEN / ELSEIF … THEN / END IF; 를 쓸 수 있습니다.' },
+]
+const crudQueries: QueryItem[] = [
+  { label: 'P_TEST01 · 입력', question: '전화번호 테이블에 ID, 이름, 전화번호를 입력하는 프로시저를 만드시오.', sql: "DELIMITER //\nCREATE PROCEDURE P_TEST01 (\n  IN INID    INT,\n  IN INNAME  CHAR(10),\n  IN INPHONE CHAR(14)\n)\nBEGIN\n  INSERT INTO 전화번호 (ID, NAME, PHONE)\n  VALUES (INID, INNAME, INPHONE);\nEND //\nDELIMITER ;\n\nCALL P_TEST01(3, '이영희', '010-3333-3333');", note: '받은 값(IN 매개변수)을 그대로 INSERT의 VALUES에 넣습니다. CALL의 값은 매개변수 순서대로 들어갑니다.' },
+  { label: 'P_TEST02 · 수정', question: 'ID를 받아 그 사람의 이름과 전화번호를 바꾸는 프로시저를 만드시오.', sql: 'DELIMITER //\nCREATE PROCEDURE P_TEST02 (\n  IN INID    INT,\n  IN INNAME  CHAR(10),\n  IN INPHONE CHAR(14)\n)\nBEGIN\n  UPDATE 전화번호\n  SET    NAME = INNAME, PHONE = INPHONE\n  WHERE  ID = INID;\nEND //\nDELIMITER ;', note: 'WHERE ID = INID를 빠뜨리면 모든 행이 바뀝니다.' },
+  { label: 'P_TEST03 · 삭제', question: 'ID를 받아 그 사람을 삭제하는 프로시저를 만드시오.', sql: 'DELIMITER //\nCREATE PROCEDURE P_TEST03 (\n  IN INID INT\n)\nBEGIN\n  DELETE FROM 전화번호\n  WHERE ID = INID;\nEND //\nDELIMITER ;', note: '매개변수가 하나여도 괄호 ( )는 씁니다.' },
+  { label: 'P_TEST04 · 검색', question: 'ID를 받아 그 사람의 정보를 검색하는 프로시저를 만드시오.', sql: 'DELIMITER //\nCREATE PROCEDURE P_TEST04 (\n  IN INID INT\n)\nBEGIN\n  SELECT * FROM 전화번호\n  WHERE ID = INID;\nEND //\nDELIMITER ;', note: '본문의 SELECT 결과가 CALL한 쪽에 결과 표로 돌아옵니다.' },
+]
+const controlQueries: QueryItem[] = [
+  { label: '있으면 수정 · 없으면 입력', question: '과목번호가 이미 있으면 과목 정보를 수정하고, 없으면 새로 입력하는 프로시저를 만드시오. (예제 7-1)', sql: 'DELIMITER //\nCREATE PROCEDURE InsertOrUpdateCourse (\n  IN CourseNo     VARCHAR(4),\n  IN CourseName   VARCHAR(20),\n  IN CourseRoom   CHAR(3),\n  IN CourseDept   VARCHAR(20),\n  IN CourseCredit INT\n)\nBEGIN\n  DECLARE Count INT;\n  SELECT COUNT(*) INTO Count FROM 과목 WHERE 과목번호 = CourseNo;\n  IF (Count = 0) THEN\n    INSERT INTO 과목 (과목번호, 이름, 강의실, 개설학과, 시수)\n    VALUES (CourseNo, CourseName, CourseRoom, CourseDept, CourseCredit);\n  ELSE\n    UPDATE 과목\n    SET 이름 = CourseName, 강의실 = CourseRoom, 개설학과 = CourseDept, 시수 = CourseCredit\n    WHERE 과목번호 = CourseNo;\n  END IF;\nEND //\nDELIMITER ;', note: '① DECLARE로 변수 Count를 만들고 ② SELECT COUNT(*) INTO로 같은 번호가 몇 개인지 담은 뒤 ③ 0이면 INSERT, 아니면 UPDATE. 시험 프로시저 문제의 기본 모양입니다.' },
+  { label: 'OUT · 값 돌려주기', question: '과목 테이블의 시수 합계를 OUT 매개변수로 돌려주는 프로시저를 만들고 결과를 확인하시오.', sql: 'DELIMITER //\nCREATE PROCEDURE sumcredit (\n  OUT creditsum INT\n)\nBEGIN\n  SELECT SUM(시수) INTO creditsum\n  FROM 과목 WHERE 시수 IS NOT NULL;\nEND //\nDELIMITER ;\n\nCALL sumcredit(@myvalue);\nSELECT @myvalue;', note: 'OUT 매개변수에 SELECT … INTO로 값을 넣습니다. 호출할 때 @변수를 넘기고, SELECT @변수; 로 받은 값을 확인합니다.' },
+  { label: 'IF · ELSE 출력', question: '과목 이름을 받아 시수가 3 이상이면 전공, 아니면 교양이라고 출력하시오.', sql: "DELIMITER //\nCREATE PROCEDURE ifelsepro (\n  IN deptname VARCHAR(20)\n)\nBEGIN\n  DECLARE credit1 INT;\n  SELECT 시수 INTO credit1 FROM 과목\n  WHERE 이름 = deptname;\n  IF (credit1 >= 3) THEN\n    SELECT '전공 과목입니다';\n  ELSE\n    SELECT '교양 과목입니다';\n  END IF;\nEND //\nDELIMITER ;", note: '조회한 값을 변수에 담고, 그 변수로 IF 조건을 판단합니다.' },
+]
+
 export default function ProgramsPage() {
-  return <><div className="page-heading"><h1>트리거 · 프로시저</h1><p>자동으로 따라 실행되는 트리거, 이름을 불러 실행하는 저장 프로시저 · 12·14주차</p></div>
-    <ExamPoint title="수업 공지"><p>트리거는 “나온다”고 여러 번 강조하셨고, <strong>프로시저는 1문제 출제 · 배점이 높다</strong>고 하셨다. 둘 다 처음부터 끝까지 손으로 쓸 수 있어야 한다.</p></ExamPoint>
-    <StudySection id="prog-delimiter" number="01" title="DELIMITER · 본문 안의 세미콜론">
-      <p className="sql-explanation">트리거와 프로시저의 BEGIN … END 안에는 <strong>;로 끝나는 SQL이 여러 개</strong> 들어간다. 구분자가 ;이면 MySQL이 본문 중간의 ;에서 CREATE 문이 끝났다고 판단한다. 그래서 잠시 구분자를 //로 바꾸고, 끝나면 다시 ;로 되돌린다.</p>
-      <SyntaxBox>{'DELIMITER //          -- 구분자를 //로 변경\nCREATE TRIGGER … 또는 CREATE PROCEDURE …\nBEGIN\n  SQL 명령문;         -- 본문 안의 ;는 문장 끝이 아님\n  SQL 명령문;\nEND //                -- 여기서 CREATE 문이 끝남\nDELIMITER ;           -- 구분자를 ;로 복구 (DELIMITER와 ; 사이 띄어쓰기)'}</SyntaxBox>
+  return <><div className="page-heading"><h1>트리거 · 프로시저</h1><p>데이터가 바뀌면 자동으로 실행되는 트리거, 이름을 불러 실행하는 저장 프로시저</p></div>
+    <LessonMap items={mapItems} exam="트리거는 꼭 나온다고 하셨고, 프로시저는 1문제 · 배점이 높습니다. 둘 다 DELIMITER부터 END // 까지 손으로 끝까지 쓸 수 있어야 합니다." />
+    <StudySection id="prog-delimiter" number="01" title="DELIMITER · 왜 구분자를 바꾸나">
+      <p className="sql-explanation">MySQL은 <strong>;</strong>를 보면 “문장이 끝났다”고 판단합니다. 그런데 트리거·프로시저의 BEGIN … END 안에는 ;로 끝나는 SQL이 여러 개 들어갑니다. 그래서 만드는 동안만 구분자를 <strong>//</strong>로 바꾸고, 다 만든 뒤 다시 <strong>;</strong>로 돌려놓습니다.</p>
+      <div className="sql-clause-flow"><span>DELIMITER //</span><span>CREATE … BEGIN … ; … ; END //</span><span>DELIMITER ;</span></div>
+      <p className="dbs-mini">DELIMITER와 ; 사이는 한 칸 띄웁니다. 본문 안의 ;는 문장 끝이 아니고, END // 에서 CREATE 문 전체가 끝납니다.</p>
     </StudySection>
-    <StudySection id="trigger-concept" number="02" title="트리거 · 데이터 변경에 따라 자동 실행">
-      <div className="definition"><p><strong>트리거(trigger)</strong>는 데이터 변경(INSERT, DELETE, UPDATE) 등 명세된 이벤트가 발생하면 <strong>자동으로 실행</strong>되는 사용자 정의 프로시저이다. 프로시저나 함수와 달리 한 번 설정하면 동작을 항상 감시하다가 조건에 해당하는 순간 실행된다. 보통 <strong>무결성 제약 조건 유지</strong>나 업무 규칙 적용에 쓴다.</p></div>
-      <SyntaxBox>{'CREATE TRIGGER 트리거이름\n{BEFORE | AFTER} {INSERT | UPDATE | DELETE}\nON 테이블이름 FOR EACH ROW\nBEGIN\n  SQL 명령문;\nEND\n\nDROP TRIGGER 트리거이름;'}</SyntaxBox>
-      <div className="table-wrap"><table><thead><tr><th scope="col">구분</th><th scope="col">값</th><th scope="col">의미</th></tr></thead><tbody>
-        <tr><th scope="row" rowSpan={2}>작동 시점</th><td>BEFORE</td><td>이벤트(변경 명령문) 실행 전에 트리거 실행</td></tr>
-        <tr><td>AFTER</td><td>이벤트 실행 후에 트리거 실행</td></tr>
-        <tr><th scope="row">이벤트</th><td>INSERT · UPDATE · DELETE</td><td>삽입 · 변경 · 삭제했을 때 실행</td></tr>
-        <tr><th scope="row" rowSpan={2}>종류</th><td>행 트리거</td><td>변경되는 행마다 각각 실행 · FOR EACH ROW</td></tr>
-        <tr><td>문장 트리거</td><td>INSERT·UPDATE·DELETE 문 하나에 한 번만 실행</td></tr>
-      </tbody></table></div>
-      <p className="dbs-mini">MySQL은 FOR EACH ROW 행 트리거만 지원한다. 그래서 CREATE TRIGGER에 FOR EACH ROW를 반드시 쓴다.</p>
+    <StudySection id="trigger-concept" number="02" title="트리거 · 데이터가 바뀌면 자동 실행">
+      <div className="definition"><p><strong>트리거(trigger)</strong>는 INSERT·UPDATE·DELETE가 일어나면 <strong>자동으로 실행</strong>되는 SQL 묶음입니다. 한 번 만들어 두면 테이블을 지켜보다가 해당 변경이 생길 때마다 실행됩니다. 무결성 유지, 백업, 다른 테이블 자동 갱신에 씁니다.</p></div>
+      <WriteOrder title="트리거 쓰는 순서" lines={[
+        ['DELIMITER //', '구분자를 //로 바꿉니다.'],
+        ['CREATE TRIGGER 트리거이름', '트리거 이름.'],
+        ['AFTER INSERT ON 테이블이름', '언제(BEFORE / AFTER) 무엇을 할 때(INSERT / UPDATE / DELETE) 어느 테이블에서.'],
+        ['FOR EACH ROW', '바뀐 행마다 실행. MySQL은 이것만 지원하므로 항상 씁니다.'],
+        ['BEGIN', '본문 시작.'],
+        ['  INSERT INTO … VALUES (NEW.열, …);', '할 일. 바뀐 값은 OLD.열 / NEW.열로 읽습니다.'],
+        ['END //', '본문 끝 + CREATE 문 끝.'],
+        ['DELIMITER ;', '구분자를 원래대로.'],
+      ]} />
+      <div className="dbs-pair"><article><h3>BEFORE</h3><p>변경 문장이 실행되기 <strong>전</strong>에 트리거 실행.</p></article><article><h3>AFTER</h3><p>변경 문장이 실행된 <strong>후</strong>에 트리거 실행.</p></article></div>
+      <p className="dbs-mini">행 트리거(FOR EACH ROW)는 바뀐 행마다, 문장 트리거는 문장 하나에 한 번 실행됩니다. MySQL은 행 트리거만 지원합니다. 지울 때는 DROP TRIGGER 트리거이름;</p>
     </StudySection>
-    <StudySection id="trigger-oldnew" number="03" title="OLD와 NEW">
-      <div className="dbs-pair"><article><h3>OLD · 예전 데이터</h3><p>DELETE로 삭제된 데이터, UPDATE로 바뀌기 전의 데이터</p></article><article><h3>NEW · 새로운 데이터</h3><p>INSERT로 삽입된 데이터, UPDATE로 바뀐 후의 데이터</p></article></div>
+    <StudySection id="trigger-oldnew" number="03" title="OLD와 NEW · 바뀌기 전과 후">
+      <div className="dbs-pair"><article><h3>OLD · 예전 값</h3><p>DELETE로 지워지는 행, UPDATE로 바뀌기 전의 행</p></article><article><h3>NEW · 새 값</h3><p>INSERT로 들어오는 행, UPDATE로 바뀐 뒤의 행</p></article></div>
       <div className="table-wrap"><table><thead><tr><th scope="col">이벤트</th><th scope="col">OLD.열</th><th scope="col">NEW.열</th></tr></thead><tbody>{oldNew.map(([event, before, after]) => <tr key={event}><th scope="row">{event}</th><td className={before === '없음' ? 'final-muted' : ''}>{before}</td><td className={after === '없음' ? 'final-muted' : ''}>{after}</td></tr>)}</tbody></table></div>
+      <p className="dbs-mini">외우는 법: INSERT는 새로 들어오니 NEW만, DELETE는 사라지니 OLD만, UPDATE는 둘 다.</p>
     </StudySection>
     <StudySection id="trigger-backup" number="04" title="트리거 예제">
-      <h3 className="subheading">채팅을 지우면 자동으로 백업</h3>
-      <SqlCode>{'CREATE TABLE chat (\n  id     VARCHAR(32),\n  answer VARCHAR(32) NOT NULL\n);\nCREATE TABLE chatBackup (\n  idBackup     VARCHAR(32),\n  answerBackup VARCHAR(32) NOT NULL\n);\n\nDELIMITER //\nCREATE TRIGGER autoBackup\nBEFORE DELETE ON chat FOR EACH ROW\nBEGIN\n  INSERT INTO chatBackup VALUES (OLD.id, OLD.answer);\nEND //\nDELIMITER ;'}</SqlCode>
+      <QueryPicker title="수업 트리거 예제" items={triggerQueries} />
       <ChatBackupLab />
-      <h3 className="subheading">조건에 따라 다른 테이블 갱신 · IF</h3>
-      <SqlCode>{"DELIMITER //\nCREATE TRIGGER AfterInsertStu\nAFTER INSERT ON 학생 FOR EACH ROW\nBEGIN\n  IF (NEW.성별 = '남') THEN\n    UPDATE 남녀학생총수 SET 인원수 = 인원수 + 1 WHERE 성별 = '남';\n  ELSEIF (NEW.성별 = '여') THEN\n    UPDATE 남녀학생총수 SET 인원수 = 인원수 + 1 WHERE 성별 = '여';\n  END IF;\nEND //\nDELIMITER ;"}</SqlCode>
     </StudySection>
     <StudySection id="trigger-nested" number="05" title="다중 트리거와 중첩 트리거">
-      <div className="dbs-pair"><article><h3>다중 트리거</h3><p>하나의 테이블에 같은 이벤트·시점의 트리거가 여러 개 부착된 것. 순서는 <code>FOLLOWS 트리거이름</code>(그 트리거 다음에 작동), <code>PRECEDES 트리거이름</code>(그 트리거보다 먼저 작동)으로 정한다.</p></article><article><h3>중첩 트리거</h3><p>트리거가 또 다른 트리거를 작동시키는 것. 구매 INSERT → 물품 수량 UPDATE → 배송 INSERT처럼 이어진다.</p></article></div>
-      <SqlCode>{'DELIMITER //\nCREATE TRIGGER orderTrg          -- 구매하면 물품 수량 감소\nAFTER INSERT ON orderTBL FOR EACH ROW\nBEGIN\n  UPDATE prodTBL SET account = account - NEW.orderamount\n  WHERE prodName = NEW.prodName;\nEND //\n\nCREATE TRIGGER prodTrg           -- 수량이 바뀌면 배송 등록\nAFTER UPDATE ON prodTBL FOR EACH ROW\nBEGIN\n  DECLARE orderAmount INT;\n  SET orderAmount = OLD.account - NEW.account;\n  INSERT INTO deliverTBL (prodName, account)\n  VALUES (NEW.prodName, orderAmount);\nEND //\nDELIMITER ;'}</SqlCode>
+      <div className="dbs-pair"><article><h3>다중 트리거</h3><p>한 테이블의 같은 이벤트에 트리거가 여러 개. 순서는 <code>FOLLOWS 트리거이름</code>(그 다음에), <code>PRECEDES 트리거이름</code>(그보다 먼저)으로 정합니다.</p></article><article><h3>중첩 트리거</h3><p>트리거가 실행한 변경이 또 다른 트리거를 실행. 구매 INSERT → 재고 UPDATE → 배송 INSERT처럼 이어집니다.</p></article></div>
+      <QueryPicker title="중첩 트리거 두 개" items={[{ label: 'orderTrg · prodTrg', question: '구매하면 물품 수량을 줄이고, 수량이 줄면 배송 테이블에 자동 등록하시오.', sql: 'DELIMITER //\nCREATE TRIGGER orderTrg          -- 구매하면 물품 수량 감소\nAFTER INSERT ON orderTBL FOR EACH ROW\nBEGIN\n  UPDATE prodTBL SET account = account - NEW.orderamount\n  WHERE prodName = NEW.prodName;\nEND //\n\nCREATE TRIGGER prodTrg           -- 수량이 바뀌면 배송 등록\nAFTER UPDATE ON prodTBL FOR EACH ROW\nBEGIN\n  DECLARE orderAmount INT;\n  SET orderAmount = OLD.account - NEW.account;\n  INSERT INTO deliverTBL (prodName, account)\n  VALUES (NEW.prodName, orderAmount);\nEND //\nDELIMITER ;', note: '줄어든 개수 = 바뀌기 전(OLD) − 바뀐 뒤(NEW). 아래에서 단계별로 따라가 보고, 중간에 실패하면 처음 INSERT까지 모두 취소되는 것도 확인하세요.' }]} />
       <NestedTriggerLab />
     </StudySection>
-    <StudySection id="proc-concept" number="06" title="저장 프로시저">
-      <div className="definition"><p><strong>저장 프로시저(stored procedure)</strong>는 미리 작성하여 데이터베이스 안에 저장한 SQL 문장들의 묶음이다. 독립된 프로그램으로 데이터베이스 안에 하나의 객체로 저장된다.</p></div>
-      <div className="final-chip-row" aria-label="저장 프로시저의 장점"><span>최적화된 SQL문을 미리 작성해 둠</span><span>복잡한 SQL문을 전달할 필요가 없어 네트워크 부하 감소</span><span>여러 응용 프로그램 간 공유</span></div>
-      <SyntaxBox>{'DELIMITER //\nCREATE PROCEDURE 프로시저이름 (\n  IN  매개변수 자료형,     -- 호출할 때 값을 받음\n  OUT 매개변수 자료형      -- 결과를 돌려줌\n)\nBEGIN\n  DECLARE 변수 자료형;     -- 지역 변수 (BEGIN 바로 뒤)\n  SQL 명령문;\nEND //\nDELIMITER ;\n\nCALL 프로시저이름(값, …);\nDROP PROCEDURE 프로시저이름;'}</SyntaxBox>
+    <StudySection id="proc-concept" number="06" title="저장 프로시저 · 이름 붙여 저장한 SQL 묶음">
+      <div className="definition"><p><strong>저장 프로시저(stored procedure)</strong>는 여러 SQL 문장을 묶어 이름을 붙여 데이터베이스에 저장한 것입니다. 필요할 때 <strong>CALL 이름(값)</strong>으로 실행합니다.</p></div>
+      <WriteOrder title="프로시저 쓰는 순서" lines={[
+        ['DELIMITER //', '구분자를 //로 바꿉니다.'],
+        ['CREATE PROCEDURE 이름 (', '프로시저 이름. 매개변수는 소괄호 ( ) 안에.'],
+        ['  IN  inid  INT,', 'IN: 호출할 때 받는 값. 이름 + 자료형.'],
+        ['  OUT total INT)', 'OUT: 결과를 돌려줄 때만.'],
+        ['BEGIN', '본문 시작.'],
+        ['  DECLARE num INT;', '본문 안에서 쓸 변수. BEGIN 바로 다음.'],
+        ['  SELECT COUNT(*) INTO num FROM …;', '조회 결과를 변수에 담기.'],
+        ['  IF (num = 0) THEN … ELSE … END IF;', '조건에 따라 다른 SQL. END IF; 잊지 않기.'],
+        ['END //', '본문 끝 + CREATE 문 끝.'],
+        ['DELIMITER ;', '구분자를 원래대로.'],
+        ['CALL 이름(1, @total);', '실행. 값은 매개변수 순서대로.'],
+      ]} />
       <div className="table-wrap"><table><thead><tr><th scope="col"></th><th scope="col">트리거</th><th scope="col">저장 프로시저</th></tr></thead><tbody>
         <tr><th scope="row">실행</th><td>INSERT·UPDATE·DELETE가 일어나면 자동</td><td>CALL로 직접 호출</td></tr>
-        <tr><th scope="row">매개변수</th><td>없음 · OLD/NEW 사용</td><td>IN · OUT · INOUT</td></tr>
-        <tr><th scope="row">부착 대상</th><td>특정 테이블 (ON 테이블)</td><td>데이터베이스의 독립 객체</td></tr>
+        <tr><th scope="row">값 주고받기</th><td>매개변수 없음 · OLD/NEW 사용</td><td>IN · OUT 매개변수</td></tr>
+        <tr><th scope="row">붙는 곳</th><td>특정 테이블 (ON 테이블)</td><td>데이터베이스의 독립 객체</td></tr>
       </tbody></table></div>
+      <div className="final-chip-row" aria-label="저장 프로시저의 장점"><span>미리 최적화된 SQL 재사용</span><span>긴 SQL을 매번 보내지 않아 네트워크 부하 감소</span><span>여러 프로그램이 함께 사용</span></div>
     </StudySection>
     <StudySection id="proc-crud" number="07" title="입력 · 수정 · 삭제 · 검색 프로시저">
-      <SqlCode>{'CREATE TABLE 전화번호 (\n  ID    INT PRIMARY KEY,\n  NAME  CHAR(10) NOT NULL,\n  PHONE CHAR(14)\n);'}</SqlCode>
-      <div className="final-code-grid">
-        <SqlCode>{'-- 1. 입력\nDELIMITER //\nCREATE PROCEDURE P_TEST01 (\n  IN INID    INT,\n  IN INNAME  CHAR(10),\n  IN INPHONE CHAR(14)\n)\nBEGIN\n  INSERT INTO 전화번호 (ID, NAME, PHONE)\n  VALUES (INID, INNAME, INPHONE);\nEND //\nDELIMITER ;'}</SqlCode>
-        <SqlCode>{'-- 2. 수정\nDELIMITER //\nCREATE PROCEDURE P_TEST02 (\n  IN INID    INT,\n  IN INNAME  CHAR(10),\n  IN INPHONE CHAR(14)\n)\nBEGIN\n  UPDATE 전화번호\n  SET    NAME = INNAME, PHONE = INPHONE\n  WHERE  ID = INID;\nEND //\nDELIMITER ;'}</SqlCode>
-        <SqlCode>{'-- 3. 삭제\nDELIMITER //\nCREATE PROCEDURE P_TEST03 (\n  IN INID INT\n)\nBEGIN\n  DELETE FROM 전화번호\n  WHERE ID = INID;\nEND //\nDELIMITER ;'}</SqlCode>
-        <SqlCode>{'-- 4. 검색\nDELIMITER //\nCREATE PROCEDURE P_TEST04 (\n  IN INID INT\n)\nBEGIN\n  SELECT * FROM 전화번호\n  WHERE ID = INID;\nEND //\nDELIMITER ;'}</SqlCode>
-      </div>
+      <p className="sql-explanation">전화번호(ID, NAME, PHONE) 테이블로 네 가지 프로시저를 만듭니다. 모양은 같고 BEGIN 안의 SQL만 INSERT · UPDATE · DELETE · SELECT로 바뀝니다.</p>
+      <QueryPicker title="P_TEST01 ~ P_TEST04" items={crudQueries} />
       <ProcedureCallLab />
     </StudySection>
     <StudySection id="proc-control" number="08" title="변수와 조건문 · DECLARE · SELECT INTO · IF">
-      <SqlCode>{'-- 예제 7-1  과목이 있으면 수정, 없으면 입력\nDELIMITER //\nCREATE PROCEDURE InsertOrUpdateCourse (\n  IN CourseNo     VARCHAR(4),\n  IN CourseName   VARCHAR(20),\n  IN CourseRoom   CHAR(3),\n  IN CourseDept   VARCHAR(20),\n  IN CourseCredit INT\n)\nBEGIN\n  DECLARE Count INT;\n  SELECT COUNT(*) INTO Count FROM 과목 WHERE 과목번호 = CourseNo;\n  IF (Count = 0) THEN\n    INSERT INTO 과목 (과목번호, 이름, 강의실, 개설학과, 시수)\n    VALUES (CourseNo, CourseName, CourseRoom, CourseDept, CourseCredit);\n  ELSE\n    UPDATE 과목\n    SET 이름 = CourseName, 강의실 = CourseRoom, 개설학과 = CourseDept, 시수 = CourseCredit\n    WHERE 과목번호 = CourseNo;\n  END IF;\nEND //\nDELIMITER ;'}</SqlCode>
+      <QueryPicker title="조건이 있는 프로시저" items={controlQueries} />
       <UpsertLab />
-      <div className="final-code-grid">
-        <SqlCode>{'-- 결과를 반환하는 프로시저 · OUT\nDELIMITER //\nCREATE PROCEDURE sumcredit (\n  OUT creditsum INT\n)\nBEGIN\n  SELECT SUM(시수) INTO creditsum\n  FROM 과목 WHERE 시수 IS NOT NULL;\nEND //\nDELIMITER ;\n\nCALL sumcredit(@myvalue);\nSELECT @myvalue;'}</SqlCode>
-        <SqlCode>{"-- SQL 프로그래밍 · IF ELSE\nDELIMITER //\nCREATE PROCEDURE ifelsepro (\n  IN deptname VARCHAR(20)\n)\nBEGIN\n  DECLARE credit1 INT;\n  SELECT 시수 INTO credit1 FROM 과목\n  WHERE 이름 = deptname;\n  IF (credit1 >= 3) THEN\n    SELECT '전공 과목입니다';\n  ELSE\n    SELECT '교양 과목입니다';\n  END IF;\nEND //\nDELIMITER ;"}</SqlCode>
-      </div>
       <ExamPoint title="수업 필기에서 자주 틀린 부분">
         <ul className="final-list">
-          <li>매개변수는 <strong>소괄호 ( )</strong>. 필기의 {'{ }'}는 오류다.</li>
-          <li>UPDATE의 조건은 <code>WHERE id = inid</code>. <code>end id = inid</code>처럼 쓰지 않는다.</li>
-          <li><code>COUNT(*)</code>를 <code>count(8)</code>로, <code>num = 0</code>을 <code>num = b</code>로 잘못 옮기지 않는다.</li>
-          <li><code>SELECT … INTO 변수</code>로 조회 결과를 변수에 넣는다. <code>DECLARE</code>는 BEGIN 바로 다음.</li>
-          <li><code>IF (조건) THEN … ELSE … END IF;</code> 끝의 <strong>END IF;</strong>를 빼먹지 않는다.</li>
-          <li><code>END //</code> 다음 <code>DELIMITER ;</code>로 되돌린다.</li>
+          <li>매개변수는 <strong>소괄호 ( )</strong>. 필기의 {'{ }'}는 오류입니다.</li>
+          <li>UPDATE 조건은 <code>WHERE id = inid</code>. <code>end id = inid</code>처럼 쓰지 않습니다.</li>
+          <li><code>COUNT(*)</code>를 <code>count(8)</code>로, <code>num = 0</code>을 <code>num = b</code>로 잘못 옮기지 않습니다.</li>
+          <li><code>IF (조건) THEN … ELSE … END IF;</code> 끝의 <strong>END IF;</strong>를 빼먹지 않습니다.</li>
+          <li><code>END //</code> 다음에 <code>DELIMITER ;</code>로 되돌립니다.</li>
         </ul>
       </ExamPoint>
     </StudySection>

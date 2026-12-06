@@ -40,7 +40,7 @@ export default function DatabaseExamPractice({onOpenMistakes}:{onOpenMistakes:()
         <optgroup label="기말고사 · 기출과 모의고사">{finalMockExams.map(item => <option key={item.id} value={item.id}>{item.title} · {item.questions.length}문제</option>)}</optgroup>
         <optgroup label="중간고사 · 전 범위">{fullMockExams.map(item => <option key={item.id} value={item.id}>{item.title} · {item.questions.length}문제</option>)}</optgroup>
       </select>
-      <p id="database-exam-description">{paper.id === 'past-2023' ? '기출: 2023년 2학기 실제 기말고사 문제입니다. 실제 시험처럼 60분 안에 손으로 풀어 보세요.' : isFinal ? '기말 범위: 내장 함수 · NULL · 뷰 · 인덱스 · 트리거 · 프로시저 · 설계 (조인·부속질의 포함)' : '범위는 같지만 회차마다 묻는 내용과 풀이 방식이 다릅니다.'}</p>
+      <p id="database-exam-description">{paper.id === 'past-exam' ? '기출 문제입니다. 실제 시험처럼 60분 안에 손으로 풀어 보세요.' : isFinal ? '기말 범위: 내장 함수 · NULL · 뷰 · 인덱스 · 트리거 · 프로시저 · 설계 (조인·부속질의 포함)' : '범위는 같지만 회차마다 묻는 내용과 풀이 방식이 다릅니다.'}</p>
     </div>
     {saveFailed ? <p role="status">브라우저 저장 공간을 사용할 수 없어 회차 선택이 저장되지 않습니다.</p> : null}
     <ExamSession guide={<div className="database-exam-guide"><strong>{paper.title} · {questions.length}문제</strong><span>{counts}</span><p>{paper.description}</p>{isFinal ? <FinalGuide context={paper.context} rules={finalMockExams.find(item => item.id === paper.id)?.rules}/> : <MidtermGuide context={paper.context}/>}</div>} onOpenMistakes={onOpenMistakes} reviewCourse="database" key={paperId} questions={questions} kinds={mockExamKinds} storageKey={paper.storageKey} renderQuestion={question => { const item = questions.find(item => item.id === question.id); return <><p className="course-tag">{item?.unit}</p>{item?.tables?.map(table => <div className="database-exam-table" key={table.caption}><SqlTable caption={table.caption} data={table.data}/></div>)}</> }}/>

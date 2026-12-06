@@ -147,7 +147,7 @@ export default function ProgramsPage() {
     <StudySection id="trigger-backup" number="04" title="트리거 예제">
       <QueryPicker title="수업 트리거 예제" items={triggerQueries} />
       <ChatBackupLab />
-      <h3 className="subheading">기출 · 2023 기말 9~11번 · 입고하면 재고가 바뀌는 트리거</h3>
+      <h3 className="subheading">기출 9~11번 · 입고하면 재고가 바뀌는 트리거</h3>
       <p className="sql-explanation">상품(상품코드 PK)과 입고(상품코드 FK) 두 표로 INSERT · UPDATE · DELETE 트리거를 하나씩 썼습니다. 세 문제 모두 <strong>상품의 재고수량을 UPDATE</strong>하는 본문이고, 달라지는 것은 <strong>이벤트와 OLD · NEW</strong>뿐입니다.</p>
       <PastTables tables={stockTables} />
       <div className="sql-clause-flow"><span>INSERT · + NEW.입고수량</span><span>UPDATE · - OLD + NEW</span><span>DELETE · - OLD.입고수량</span></div>

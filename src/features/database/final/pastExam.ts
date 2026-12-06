@@ -1,7 +1,7 @@
 import type { SqlResult, SqlRow } from '../sql/data/sqlLessonData'
 
-// 2023년 2학기 데이터베이스 기말고사 (족보). 시험지에는 정답이 없어서 모범 답안은 직접 풀어 정리한 것입니다.
-export const pastExamLabel = '2023-2 기말 기출'
+// 기말고사 기출 문제. 시험지에는 정답이 없어서 모범 답안은 직접 풀어 정리한 것입니다.
+export const pastExamLabel = '기출'
 export type PastTable = { caption: string; data: SqlResult }
 const t = (caption: string, columns: string[], rows: SqlRow[]): PastTable => ({ caption, data: { columns, rows } })
 

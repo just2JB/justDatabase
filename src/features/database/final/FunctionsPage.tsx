@@ -129,7 +129,7 @@ const mapItems = [
   { title: '날짜 함수', text: '날짜 더하기, 문자열 ↔ 날짜 바꾸기', target: 'fn-date' },
   { title: 'NULL 처리', text: 'IS NULL로 찾고 IFNULL로 바꾸기', target: 'fn-null' },
   { title: '행번호', text: '@변수로 1, 2, 3… 번호 붙이기', target: 'fn-rownum' },
-  { title: '기출 1~3번', text: '2023 기말 · 함수 + 조인 · 부속질의', target: 'fn-past' },
+  { title: '기출 1~3번', text: '함수 + 조인 · 부속질의', target: 'fn-past' },
 ]
 
 export default function FunctionsPage() {
@@ -202,8 +202,8 @@ export default function FunctionsPage() {
       <QueryPicker title="번호 붙이는 질의" items={rowQueries} />
       <p className="dbs-mini">SELECT 안에서 변수에 값을 넣는 방식은 MySQL 8에서 권장하지 않고, 실무에서는 ROW_NUMBER() OVER (...)를 씁니다. 시험은 수업 문법으로 답하면 됩니다.</p>
     </StudySection>
-    <StudySection id="fn-past" number="07" title="기출 · 2023 기말 1~3번 · 함수 + 조인 · 부속질의">
-      <p className="sql-explanation">지난 기말고사 첫 페이지는 아래 두 표로 1~4번을 냈습니다. 마당서점이 아니라 <strong>사원 · 부서 표</strong>이니 표를 먼저 읽어 두세요. MANAGER는 상사의 EMPNO이고, 이성래(이사)는 상사가 없어 NULL입니다.</p>
+    <StudySection id="fn-past" number="07" title="기출 1~3번 · 함수 + 조인 · 부속질의">
+      <p className="sql-explanation">기출 1~4번은 아래 두 표로 나왔습니다. 마당서점이 아니라 <strong>사원 · 부서 표</strong>이니 표를 먼저 읽어 두세요. MANAGER는 상사의 EMPNO이고, 이성래(이사)는 상사가 없어 NULL입니다.</p>
       <PastTables tables={empTables} />
       <PastExam no={1} hideTables />
       <PastExam no={2} hideTables />

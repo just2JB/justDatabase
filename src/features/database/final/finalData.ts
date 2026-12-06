@@ -11,7 +11,7 @@ export const functionGroups: Group[] = [
   group('fn-date', '날짜 · 시간 함수', 'SYSDATE · ADDDATE · DATEDIFF · DATE_FORMAT'),
   group('fn-null', 'NULL 값 처리', 'IS NULL · IFNULL · 집계와 NULL'),
   group('fn-rownum', '행번호 출력', '@변수 · SET · :='),
-  group('fn-past', '기출 2023 기말 1~3번', '사원 · 부서 · 셀프 조인 · 상관 부속질의'),
+  group('fn-past', '기출 1~3번', '사원 · 부서 · 셀프 조인 · 상관 부속질의'),
   group('fn-exercises', '직접 써보기', '마스킹 · 외부 조인 · 번호 붙이기'),
 ]
 export const viewGroups: Group[] = [
@@ -46,8 +46,8 @@ export const designGroups: Group[] = [
 
 const toEntries = (groups: Group[], page: PageId, label: string, words: string): SearchEntry[] => groups.map(item => ({ title: `${label} · ${item.title}`, text: `${item.keywords.map(k => k.title).join(' ')} ${words}`, section: item.section, page }))
 export const finalSearchEntries: SearchEntry[] = [
-  ...toEntries(functionGroups, 'functions', '내장 함수', '기말 기출 족보 내장함수 built-in function CONCAT LPAD RPAD SUBSTR LEFT RIGHT REPLACE CHAR_LENGTH LENGTH ROUND ABS SYSDATE ADDDATE INTERVAL STR_TO_DATE DATE_FORMAT IFNULL NULL 행번호 변수'),
-  ...toEntries(viewGroups, 'views', '뷰 · 인덱스', '기말 기출 족보 view 가상 테이블 CREATE VIEW WITH CHECK OPTION index B-tree 클러스터 보조 인덱스 CREATE INDEX DROP INDEX ANALYZE TABLE'),
-  ...toEntries(programGroups, 'programs', '트리거 · 프로시저', '기말 기출 족보 trigger procedure DELIMITER OLD NEW BEFORE AFTER FOR EACH ROW CALL DECLARE IN OUT IF THEN ELSE 저장 프로시저'),
-  ...toEntries(designGroups, 'design', '데이터베이스 설계', '기말 기출 족보 E-R 모델 ER 다이어그램 개체 속성 관계 매핑 카디널리티 참여 특성 릴레이션 변환 규칙 요구 사항 명세서 한빛 마트 약한 개체 다중 값 속성'),
+  ...toEntries(functionGroups, 'functions', '내장 함수', '기말 기출 내장함수 built-in function CONCAT LPAD RPAD SUBSTR LEFT RIGHT REPLACE CHAR_LENGTH LENGTH ROUND ABS SYSDATE ADDDATE INTERVAL STR_TO_DATE DATE_FORMAT IFNULL NULL 행번호 변수'),
+  ...toEntries(viewGroups, 'views', '뷰 · 인덱스', '기말 기출 view 가상 테이블 CREATE VIEW WITH CHECK OPTION index B-tree 클러스터 보조 인덱스 CREATE INDEX DROP INDEX ANALYZE TABLE'),
+  ...toEntries(programGroups, 'programs', '트리거 · 프로시저', '기말 기출 trigger procedure DELIMITER OLD NEW BEFORE AFTER FOR EACH ROW CALL DECLARE IN OUT IF THEN ELSE 저장 프로시저'),
+  ...toEntries(designGroups, 'design', '데이터베이스 설계', '기말 기출 E-R 모델 ER 다이어그램 개체 속성 관계 매핑 카디널리티 참여 특성 릴레이션 변환 규칙 요구 사항 명세서 한빛 마트 약한 개체 다중 값 속성'),
 ]

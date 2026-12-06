@@ -91,3 +91,17 @@
 .final-write-order li code::before{content:counter(line);display:inline-block;width:22px;color:#9aa8bb;font-size:11px}
 .final-write-order li span{font-size:12.5px;line-height:1.7;color:#5a6b83}
 @media(max-width:760px){.final-map{padding:16px}.final-map ol{grid-template-columns:1fr}.final-func-grid{grid-template-columns:1fr}.final-write-order li{grid-template-columns:1fr;gap:2px}.final-write-order li span{padding-left:22px}}
+
+/* 기출(족보) 문제 */
+.final-past{margin:22px 0;padding:18px 20px;border:1px solid #f1c9c4;border-left:4px solid #d9534a;border-radius:10px;background:#fffafa}
+.final-past>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px}
+.final-past>header strong{font-size:14px;color:#7a2a24}
+.final-past>header small{font-size:12px;color:#9a6a64}
+.final-past-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:#d9534a;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em}
+.final-past-prompt{margin:0 0 12px;font-size:14px;line-height:1.85;color:#3c2a28;white-space:pre-line}
+.final-past details{margin-top:10px}
+.final-past summary{cursor:pointer;font-size:13px;font-weight:600;color:#a3403a;padding:6px 0}
+.final-past-answer>summary{color:#24416b}
+.final-past-tables{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-start}.final-past-tables>.table-wrap{flex:0 1 auto;max-width:100%}
+.final-past .table-wrap{margin:8px 0}
+@media(max-width:760px){.final-past{padding:14px 14px}.final-past-prompt{font-size:13px}}

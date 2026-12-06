@@ -1,9 +1,10 @@
 import type { FullMockQuestion } from './fullMockExams'
 import type { ExamTable } from './relationMockExams'
 import { sampleTables } from '../sql/data/sqlLessonData'
+import { pastItems, pastOx } from '../final/pastExam'
 
 // 기말 범위: 내장 함수 ~ 데이터베이스 설계 (조인·부속질의 포함). 마당서점 데이터 기준.
-export type FinalMockPaper = { id: string; title: string; description: string; context: string; questions: FullMockQuestion[]; storageKey: string; final: true }
+export type FinalMockPaper = { id: string; title: string; description: string; context: string; questions: FullMockQuestion[]; storageKey: string; final: true; rules?: string }
 
 const table = (name: string): ExamTable => {
   const found = sampleTables.find(item => item.name === name)!
@@ -81,7 +82,14 @@ const round2: FullMockQuestion[] = [
   written('final2-27', '설계', '다음 요구 사항을 릴레이션 스키마로 변환하시오. 기본키와 외래키를 표시하고 사용한 변환 규칙을 쓰시오.\n· 학과는 학과번호, 학과명을 가진다.\n· 학생은 학번, 이름을 가지며 취미를 여러 개 가질 수 있다.\n· 동아리는 동아리번호, 동아리명을 가진다.\n· 학생은 한 학과에만 소속되고, 학과에는 여러 학생이 소속된다.\n· 학생은 여러 동아리에 가입하고, 동아리에는 여러 학생이 가입한다. 가입할 때 가입일을 기록한다.', '학과(학과번호, 학과명)              기본키: 학과번호\n학생(학번, 이름, 학과번호)          기본키: 학번, 외래키: 학과번호 → 학과\n동아리(동아리번호, 동아리명)        기본키: 동아리번호\n가입(학번, 동아리번호, 가입일)\n     기본키: (학번, 동아리번호)\n     외래키: 학번 → 학생, 동아리번호 → 동아리\n학생_취미(학번, 취미)\n     기본키: (학번, 취미), 외래키: 학번 → 학생', '규칙 1: 개체 3개 → 릴레이션. 규칙 3: 소속(일대다) → 학생에 학과번호 외래키. 규칙 2: 가입(다대다) → 별도 릴레이션, 두 기본키를 묶어 기본키, 가입일 포함. 규칙 5: 다중 값 속성 취미 → 별도 릴레이션, (학번, 취미)를 기본키로 합니다. 취미를 학생 릴레이션에 그대로 두면 한 칸에 값이 여러 개 들어가 안 됩니다.'),
 ]
 
+// 2023년 2학기 기말 기출(족보). 12번 O/X는 문장마다 따로 채점하도록 7문항으로 나눈다.
+const pad = (no: number) => String(no).padStart(2, '0')
+const pastQuestions: FullMockQuestion[] = pastItems.flatMap(item => item.no === 12
+  ? pastOx.map(([sentence, truth, explanation], index): FullMockQuestion => ({ id: `past23-12-${index + 1}`, unit: `기출 12번 · ${item.unit}`, kind: 'choice', prompt: `[기출 12번 ${'①②③④⑤⑥⑦'[index]} · O/X] ${sentence}`, options: ['○ 참', '× 거짓'], correct: truth ? 0 : 1, answer: truth ? '○ 참' : '× 거짓', explanation }))
+  : [written(`past23-${pad(item.no)}`, `기출 ${item.no}번 · ${item.unit}`, `[기출 ${item.no}번 · ${item.points}점] ${item.prompt}`, item.answer, item.note, [...(item.tables ?? []), ...(item.expected ? [item.expected] : [])])])
+
 export const finalMockExams: FinalMockPaper[] = [
+  { id: 'past-2023', title: '2023 기말 기출 · 족보', description: '2023년 2학기 실제 기말 13문항(30점)입니다. 12번 O/X는 문장마다 채점하도록 7문항으로 나눴습니다. 시험지에 정답이 없어 모범 답안은 직접 푼 것입니다.', context: '사원·부서(EMPLOYEE·DEPARTMENT), 상품·입고', questions: pastQuestions, storageKey: 'justStudy.database.finalMockExam.past-2023.v1', final: true, rules: 'EMPLOYEE.EMPNO, DEPARTMENT.DEPTNO, 상품.상품코드, 입고.입고번호가 기본키입니다. EMPLOYEE.DNO는 DEPARTMENT를, EMPLOYEE.MANAGER는 상사의 EMPNO를, 입고.상품코드는 상품을 참조합니다. 실제 시험지의 표와 출력 예시를 그대로 옮겼습니다(2번 출력 예시는 표와 맞지 않으니 해설을 보세요).' },
   { id: 'final-1', title: '기말 1회 · 내장 함수 ~ 설계', description: '객관식 14 · 빈칸 6 · 서술형 6. 프로시저 서술형은 배점이 큰 문제로 생각하고 끝까지 써 보세요.', context: '마당서점(Book·Customer·Orders)', questions: round1, storageKey: 'justStudy.database.finalMockExam.final-1.v1', final: true },
   { id: 'final-2', title: '기말 2회 · 내장 함수 ~ 설계', description: '객관식 16 · 빈칸 5 · 서술형 6. 1회와 같은 범위를 다른 예제로 묻습니다.', context: '마당서점(Book·Customer·Orders)', questions: round2, storageKey: 'justStudy.database.finalMockExam.final-2.v1', final: true },
 ]

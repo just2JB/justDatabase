@@ -3,7 +3,7 @@ import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode, SqlTable } from '../sql/components/SqlLessonParts'
 import { books, customers, orders } from '../sql/data/sqlLessonData'
 import type { SqlResult } from '../sql/data/sqlLessonData'
-import { ExamPoint, Exercises, LessonMap, QueryPicker, StepButtons, WriteOrder } from './FinalParts'
+import { ExamPoint, Exercises, LessonMap, PastExam, QueryPicker, StepButtons, WriteOrder } from './FinalParts'
 import type { Exercise, QueryItem } from './FinalParts'
 
 const table = (columns: string[], rows: SqlResult['rows']): SqlResult => ({ columns, rows })
@@ -111,6 +111,7 @@ export default function ViewsIndexPage() {
         ['DROP VIEW 뷰이름;', '뷰를 지울 때. 원래 테이블 데이터는 남습니다.'],
       ]} />
       <QueryPicker title="수업 질의로 확인하기" items={viewQueries} />
+      <PastExam no={4} />
     </StudySection>
     <StudySection id="view-update" number="03" title="뷰로 데이터 바꾸기 · 되는 것과 안 되는 것">
       <p className="sql-explanation">뷰에 INSERT·UPDATE·DELETE를 하면 실제로는 <strong>원래 테이블</strong>이 바뀝니다. 그래서 뷰의 한 행이 원래 테이블의 <strong>어느 한 행인지 정할 수 없는 뷰</strong>는 바꿀 수 없습니다.</p>
@@ -118,6 +119,7 @@ export default function ViewsIndexPage() {
       <QueryPicker title="바꿀 수 없는 뷰의 예" items={[{ label: 'v3', question: '출판사별 가격 합계와 평균을 보여 주는 뷰 v3를 만드시오.', sql: 'CREATE VIEW v3 (출판사명, 합계, 평균)\nAS SELECT publisher, SUM(price), AVG(price)\n   FROM Book\n   GROUP BY publisher;', result: table(['출판사명', '합계', '평균'], publishers.map(p => { const rows = books.filter(b => b.publisher === p), total = rows.reduce((n, b) => n + b.price, 0); return [p, total, total / rows.length] })), resultCaption: 'SELECT * FROM v3;', note: '합계 21000은 Book의 세 행으로 계산한 값이라 “어느 행을 고칠지” 정할 수 없습니다. 그래서 v3로는 INSERT·UPDATE를 할 수 없습니다. 계산된 열이 있으니 뷰 이름 뒤에 열 이름을 꼭 줍니다.' }]} />
       <CheckOptionLab />
       <p className="dbs-mini">MySQL은 조인 뷰라도 한 테이블의 열만 바꾸는 UPDATE를 허용하기도 합니다. 시험은 수업 기준(조인 뷰는 갱신 불가)으로 답합니다.</p>
+      <PastExam no={7} />
     </StudySection>
     <StudySection id="index-storage" number="04" title="데이터는 디스크에 저장된다">
       <p className="sql-explanation">테이블 데이터는 하드디스크·SSD 같은 <strong>보조기억장치</strong>에 있습니다. 디스크에서 데이터를 한 번 읽는 데 걸리는 시간은 세 가지를 더한 값입니다. 인덱스는 <strong>읽어야 하는 횟수를 줄여서</strong> 이 시간을 아낍니다.</p>
@@ -141,6 +143,7 @@ export default function ViewsIndexPage() {
       ]} />
       <QueryPicker title="수업 질의로 확인하기" items={indexQueries} />
       <ExamPoint title="수업 강조"><p><code>DROP INDEX ix_name;</code>은 MySQL에서 오류입니다. <strong>DROP INDEX 인덱스이름 ON 테이블이름</strong>으로 씁니다. 인덱스는 ALTER로 고치지 않고 지운 뒤 다시 만듭니다.</p></ExamPoint>
+      <PastExam no={5} />
     </StudySection>
     <StudySection id="view-exercises" number="07" title="직접 써보기 · 뷰와 인덱스"><Exercises items={exercises} /></StudySection>
   </>

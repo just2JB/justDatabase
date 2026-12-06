@@ -3,7 +3,8 @@ import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode, SqlTable } from '../sql/components/SqlLessonParts'
 import { books, customers, orders } from '../sql/data/sqlLessonData'
 import type { SqlResult } from '../sql/data/sqlLessonData'
-import { ExamPoint, Exercises, FuncCards, LessonMap, QueryPicker } from './FinalParts'
+import { ExamPoint, Exercises, FuncCards, LessonMap, PastExam, PastTables, QueryPicker } from './FinalParts'
+import { empTables } from './pastExam'
 import type { Exercise, FuncCard, QueryItem } from './FinalParts'
 
 // MySQL 함수의 동작을 마당서점 데이터로 계산합니다.
@@ -128,6 +129,7 @@ const mapItems = [
   { title: '날짜 함수', text: '날짜 더하기, 문자열 ↔ 날짜 바꾸기', target: 'fn-date' },
   { title: 'NULL 처리', text: 'IS NULL로 찾고 IFNULL로 바꾸기', target: 'fn-null' },
   { title: '행번호', text: '@변수로 1, 2, 3… 번호 붙이기', target: 'fn-rownum' },
+  { title: '기출 1~3번', text: '2023 기말 · 함수 + 조인 · 부속질의', target: 'fn-past' },
 ]
 
 export default function FunctionsPage() {
@@ -174,6 +176,7 @@ export default function FunctionsPage() {
       <ExamPoint title="수업 강조">
         <p><strong>LPAD·RPAD는 바깥쪽만 채웁니다.</strong> 가운데 글자를 가리려면 <code>REPLACE(name, SUBSTR(name, 2, 1), '*')</code>처럼 REPLACE를 씁니다.</p>
         <p>LPAD의 두 번째 값은 <strong>채운 뒤의 전체 길이</strong>입니다. 원래 문자열이 더 길면 잘립니다: <code>RPAD('database', 4, '*')</code> → 'data'.</p>
+        <p><b>기출 1번</b>은 성(첫 글자)을 가렸습니다: <code>CONCAT('*', SUBSTR(empname, 2))</code> → '*상원'.</p>
       </ExamPoint>
       <h3 className="subheading">③ 길이 재기</h3>
       <FuncCards items={lengthCards} />
@@ -185,6 +188,7 @@ export default function FunctionsPage() {
       <ExamPoint><p>방향을 헷갈리지 않기: <strong>STR_TO_DATE는 문자열 → 날짜</strong>, <strong>DATE_FORMAT은 날짜 → 문자열</strong>. 날짜 더하기는 <code>ADDDATE(날짜, INTERVAL 10 DAY)</code>처럼 INTERVAL과 단위를 함께 씁니다.</p></ExamPoint>
       <div className="final-chip-row" aria-label="자주 쓰는 형식 문자">{formats.map(([code, meaning]) => <span key={code}><b>{code}</b> {meaning}</span>)}</div>
       <QueryPicker title="수업 질의로 확인하기" items={dateQueries} />
+      <PastExam no={6} />
     </StudySection>
     <StudySection id="fn-null" number="05" title="NULL 처리 · 찾기와 바꾸기">
       <div className="dbs-pair"><article><h3>NULL은 ‘아직 모르는 값’</h3><p>0도, 빈 문자 ''도, 공백 ' '도 아닙니다. 그래서 = 로 비교할 수 없고, NULL과 계산하면 결과도 NULL입니다.</p></article><article><h3>집계할 때는 빠진다</h3><p>SUM·AVG·COUNT(열)은 NULL 행을 빼고 계산합니다. COUNT(*)만 NULL 행까지 셉니다. 행이 하나도 없으면 SUM·AVG는 NULL, COUNT는 0입니다.</p></article></div>
@@ -198,6 +202,14 @@ export default function FunctionsPage() {
       <QueryPicker title="번호 붙이는 질의" items={rowQueries} />
       <p className="dbs-mini">SELECT 안에서 변수에 값을 넣는 방식은 MySQL 8에서 권장하지 않고, 실무에서는 ROW_NUMBER() OVER (...)를 씁니다. 시험은 수업 문법으로 답하면 됩니다.</p>
     </StudySection>
-    <StudySection id="fn-exercises" number="07" title="직접 써보기 · 9주차 수업 문제"><Exercises items={exercises} /></StudySection>
+    <StudySection id="fn-past" number="07" title="기출 · 2023 기말 1~3번 · 함수 + 조인 · 부속질의">
+      <p className="sql-explanation">지난 기말고사 첫 페이지는 아래 두 표로 1~4번을 냈습니다. 마당서점이 아니라 <strong>사원 · 부서 표</strong>이니 표를 먼저 읽어 두세요. MANAGER는 상사의 EMPNO이고, 이성래(이사)는 상사가 없어 NULL입니다.</p>
+      <PastTables tables={empTables} />
+      <PastExam no={1} hideTables />
+      <PastExam no={2} hideTables />
+      <PastExam no={3} hideTables />
+      <p className="dbs-mini">4번(외부 조인 뷰)은 뷰 · 인덱스 단원, 6번(날짜 함수)은 이 단원의 날짜 함수 절에 있습니다.</p>
+    </StudySection>
+    <StudySection id="fn-exercises" number="08" title="직접 써보기 · 9주차 수업 문제"><Exercises items={exercises} /></StudySection>
   </>
 }

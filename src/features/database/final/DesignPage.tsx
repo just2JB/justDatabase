@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode } from '../sql/components/SqlLessonParts'
-import { ExamPoint, Exercises, FuncCards, LessonMap, QueryPicker, StepButtons } from './FinalParts'
+import { ExamPoint, Exercises, FuncCards, LessonMap, PastExam, QueryPicker, StepButtons } from './FinalParts'
 import type { Exercise, FuncCard } from './FinalParts'
 
 const steps = [
@@ -147,11 +147,14 @@ export default function DesignPage() {
       <div className="final-chip-row final-steps" aria-label="개념적 설계 작업 과정"><span>STEP 1 · 개체와 속성 추출 (명사)</span><span>STEP 2 · 관계 추출 (동사)</span><span>STEP 3 · E-R 다이어그램 작성</span></div>
       <div className="dbs-pair"><article><h3>개체 추출 · 명사</h3><p>업무와 관련이 깊은 의미 있는 명사를 찾는다. 일반적이고 광범위한 명사는 빼고, 같은 의미의 명사는 대표 하나만 고른 뒤 개체와 속성으로 분류한다.</p></article><article><h3>관계 추출 · 동사</h3><p>개체 간 연관성을 표현한 동사를 찾는다. 그리고 <strong>매핑 카디널리티</strong>(1:1, 1:n, n:m)와 <strong>참여 특성</strong>(필수적 · 선택적)을 정한다. 필수적 참여는 이중선으로 그린다.</p></article></div>
       <ConceptualLab />
+      <PastExam no={12} />
     </StudySection>
     <StudySection id="design-logical" number="04" title="3단계 · 논리적 설계 · 릴레이션 변환 규칙">
       <p className="sql-explanation">개념적 스키마(E-R 다이어그램)를 DBMS에 적합한 <strong>릴레이션 스키마</strong>로 바꾼다. 이후 속성의 데이터 타입, 길이, 널 허용 여부, 기본값, 제약조건을 정하고 <strong>테이블 명세서</strong>로 문서화한다. 규칙은 순서대로 적용하고 해당하지 않는 규칙은 건너뛴다.</p>
       <FuncCards items={ruleCards} />
       <ExamPoint><p>일대다는 <strong>새 릴레이션을 만들지 않는다</strong>. 외래키는 항상 <strong>n쪽</strong>에 들어간다. 다대다만 관계가 릴레이션이 된다.</p></ExamPoint>
+      <PastExam no={8} />
+      <PastExam no={13} />
     </StudySection>
     <StudySection id="design-result" number="05" title="한빛 마트 변환 결과">
       <LogicalLab />

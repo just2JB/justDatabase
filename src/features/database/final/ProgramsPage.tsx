@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { StudySection } from '../../../shared/components/StudyComponents'
 import { SqlCode, SqlTable } from '../sql/components/SqlLessonParts'
 import type { SqlResult } from '../sql/data/sqlLessonData'
-import { ExamPoint, Exercises, LessonMap, QueryPicker, StepButtons, WriteOrder } from './FinalParts'
+import { ExamPoint, Exercises, LessonMap, PastExam, PastTables, QueryPicker, StepButtons, WriteOrder } from './FinalParts'
+import { stockTables } from './pastExam'
 import type { Exercise, QueryItem } from './FinalParts'
 
 const table = (columns: string[], rows: SqlResult['rows']): SqlResult => ({ columns, rows })
@@ -92,7 +93,7 @@ const mapItems = [
   { title: 'DELIMITER', text: '본문 안의 ; 때문에 구분자를 잠시 //로', target: 'prog-delimiter' },
   { title: '트리거란', text: 'INSERT·UPDATE·DELETE가 일어나면 자동 실행', target: 'trigger-concept' },
   { title: 'OLD와 NEW', text: '바뀌기 전 값과 바뀐 뒤 값', target: 'trigger-oldnew' },
-  { title: '트리거 예제', text: '삭제하면 백업 · 성별 인원수 갱신', target: 'trigger-backup' },
+  { title: '트리거 예제', text: '삭제하면 백업 · 성별 인원수 갱신 · 기출 입고 → 재고', target: 'trigger-backup' },
   { title: '중첩 트리거', text: '트리거가 다른 트리거를 실행 · 실패하면 모두 취소', target: 'trigger-nested' },
   { title: '프로시저란', text: '이름을 붙여 저장한 SQL 묶음 · CALL로 실행', target: 'proc-concept' },
   { title: '입력·수정·삭제·검색', text: 'P_TEST01 ~ P_TEST04', target: 'proc-crud' },
@@ -146,6 +147,13 @@ export default function ProgramsPage() {
     <StudySection id="trigger-backup" number="04" title="트리거 예제">
       <QueryPicker title="수업 트리거 예제" items={triggerQueries} />
       <ChatBackupLab />
+      <h3 className="subheading">기출 · 2023 기말 9~11번 · 입고하면 재고가 바뀌는 트리거</h3>
+      <p className="sql-explanation">상품(상품코드 PK)과 입고(상품코드 FK) 두 표로 INSERT · UPDATE · DELETE 트리거를 하나씩 썼습니다. 세 문제 모두 <strong>상품의 재고수량을 UPDATE</strong>하는 본문이고, 달라지는 것은 <strong>이벤트와 OLD · NEW</strong>뿐입니다.</p>
+      <PastTables tables={stockTables} />
+      <div className="sql-clause-flow"><span>INSERT · + NEW.입고수량</span><span>UPDATE · - OLD + NEW</span><span>DELETE · - OLD.입고수량</span></div>
+      <PastExam no={9} hideTables />
+      <PastExam no={10} hideTables />
+      <PastExam no={11} hideTables />
     </StudySection>
     <StudySection id="trigger-nested" number="05" title="다중 트리거와 중첩 트리거">
       <div className="dbs-pair"><article><h3>다중 트리거</h3><p>한 테이블의 같은 이벤트에 트리거가 여러 개. 순서는 <code>FOLLOWS 트리거이름</code>(그 다음에), <code>PRECEDES 트리거이름</code>(그보다 먼저)으로 정합니다.</p></article><article><h3>중첩 트리거</h3><p>트리거가 실행한 변경이 또 다른 트리거를 실행. 구매 INSERT → 재고 UPDATE → 배송 INSERT처럼 이어집니다.</p></article></div>

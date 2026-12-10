@@ -16,10 +16,11 @@ import { pushLocation, scrollToTarget } from '../../../shared/navigation'
 
 const AlgorithmMistakes = lazy(() => import('../components/AlgorithmMistakes'))
 const PreExamPapers = lazy(() => import('../components/PreExamPapers'))
+const FinalExamPapers = lazy(() => import('../components/FinalExamPapers'))
 
 const conceptStorageKey = 'justStudy.algorithm.conceptQuiz.v1'
-type QuizView = 'quiz' | 'python' | 'rounds' | 'exam' | 'wrong' | 'mock' | 'preexam' | 'preexam1' | 'preexam2' | 'mock1' | 'mock2' | 'mock3' | 'mock4' | 'mock5' | 'traversal'
-const viewHashes: Record<QuizView, string> = { quiz: 'concept-practice', python: 'python-practice', rounds: 'quick-round-practice', exam: 'exam-practice', wrong: 'wrong-review', traversal: 'traversal-practice', mock: 'mock-exams', preexam: 'pre-exam', preexam1: 'pre-exam-1', preexam2: 'pre-exam-2', mock1: 'mock-exam-1', mock2: 'mock-exam-2', mock3: 'mock-exam-3', mock4: 'mock-exam-4', mock5: 'mock-exam-5' }
+type QuizView = 'quiz' | 'python' | 'rounds' | 'exam' | 'wrong' | 'mock' | 'preexam' | 'preexam1' | 'preexam2' | 'mock1' | 'mock2' | 'mock3' | 'mock4' | 'mock5' | 'traversal' | 'final' | 'final1' | 'final2' | 'final3'
+const viewHashes: Record<QuizView, string> = { quiz: 'concept-practice', python: 'python-practice', rounds: 'quick-round-practice', exam: 'exam-practice', wrong: 'wrong-review', traversal: 'traversal-practice', mock: 'mock-exams', preexam: 'pre-exam', preexam1: 'pre-exam-1', preexam2: 'pre-exam-2', mock1: 'mock-exam-1', mock2: 'mock-exam-2', mock3: 'mock-exam-3', mock4: 'mock-exam-4', mock5: 'mock-exam-5', final: 'final-exams', final1: 'final-exam-1', final2: 'final-exam-2', final3: 'final-exam-3' }
 function viewFromHash(): QuizView {
   const found = (Object.keys(viewHashes) as QuizView[]).find(view => location.hash === `#${viewHashes[view]}`)
   return found ?? 'quiz'
@@ -45,7 +46,8 @@ export default function AlgorithmQuizPage() {
   const [view, setView] = useState<QuizView>(viewFromHash)
   const isMock = view.startsWith('mock')
   const isPreExam = view.startsWith('preexam')
-  const mainView: QuizView = isMock ? 'mock' : isPreExam ? 'preexam' : view
+  const isFinal = view.startsWith('final')
+  const mainView: QuizView = isMock ? 'mock' : isPreExam ? 'preexam' : isFinal ? 'final' : view
   const [topic, setTopic] = useState(initialProgress.topic)
   const [kind, setKind] = useState(initialProgress.kind)
   const [answers, setAnswers] = useState<Record<number, number>>(initialProgress.answers)
@@ -73,7 +75,7 @@ export default function AlgorithmQuizPage() {
   }
   return <>
     <div className="page-heading"><h1>알고리즘 문제 풀기</h1><p>개념 문제와 Python 코딩 실습을 한 페이지에서 선택해 학습하세요.</p></div>
-    <PracticeTabs value={mainView} onChange={changeView} tabs={[{id:'exam',title:'시험 대비',description:`힌트 없이 · 코드 해석·서술 · ${examPractice.length}문제`},{id:'mock',title:'모의고사',description:'1~5회 모아 보기 · 이전 진도 이어 풀기'},{id:'preexam',title:'시험 직전',description:'35문제씩 · 시험지 2개 · 행별 확인·시각화'},{id:'wrong',title:'오답 모음',description:'틀린 문제 모으기 · 다시 풀기'},{id:'quiz',title:'개념 문제 풀이',description:'개념과 점근적 표기 확인'},{id:'python',title:'Python 실습',description:'코드 작성·실행·모범 답안'},{id:'traversal',title:'DFS·BFS 순서',description:`그래프를 보고 방문 순서 맞추기 · ${traversalPractice.length}문제`},{id:'rounds',title:'정렬 과정 쓰기',description:'퀵 정렬 회전별 표 · 7문제'}]}/>
+    <PracticeTabs value={mainView} onChange={changeView} tabs={[{id:'final',title:'기말 모의고사',description:'5장 후반~10장 · 16문제씩 3회 · 코드 출력 중심'},{id:'exam',title:'시험 대비',description:`힌트 없이 · 코드 해석·서술 · ${examPractice.length}문제`},{id:'mock',title:'모의고사',description:'1~5회 모아 보기 · 이전 진도 이어 풀기'},{id:'preexam',title:'시험 직전',description:'35문제씩 · 시험지 2개 · 행별 확인·시각화'},{id:'wrong',title:'오답 모음',description:'틀린 문제 모으기 · 다시 풀기'},{id:'quiz',title:'개념 문제 풀이',description:'개념과 점근적 표기 확인'},{id:'python',title:'Python 실습',description:'코드 작성·실행·모범 답안'},{id:'traversal',title:'DFS·BFS 순서',description:`그래프를 보고 방문 순서 맞추기 · ${traversalPractice.length}문제`},{id:'rounds',title:'정렬 과정 쓰기',description:'퀵 정렬 회전별 표 · 7문제'}]}/>
     {view === 'quiz' ? <section id="concept-practice" className="content-enter" role="tabpanel">
       <QuizFilterBar topic={topic} type={kind} topics={[{ value: 'all', label: '전체' }, ...algorithmLessons.map(lesson => ({ value: lesson.id, label: lesson.title }))]} types={[{ value: 'all', label: '전체' }, { value: 'choice', label: '객관식' }, { value: 'ox', label: 'OX' }]} onTopicChange={setTopic} onTypeChange={setKind} count={items.length} />
       <p role="status">진행 {answered.length} / {items.length} · 정답 {correct}개</p><progress max={items.length || 1} value={answered.length} aria-label="풀이 진행도" />
@@ -81,6 +83,6 @@ export default function AlgorithmQuizPage() {
       <div className="exam-questions">{items.map((q, i) => <article className="exam-question" key={q.id} data-result={answers[q.id]===undefined?undefined:answers[q.id]===q.answer?'correct':'incorrect'}><span className="course-tag">{q.text.includes('OX') ? 'OX' : '객관식'} · {algorithmLessons.find(l => l.id === q.topic)?.title}</span><h3>{i + 1}. {q.text}</h3>{q.code ? <pre className="sql-code"><code>{q.code}</code></pre> : null}<ChoiceOptions options={q.options} value={answers[q.id]} correctIndex={q.answer} revealed={answers[q.id]!==undefined} onChange={index=>{recordMistake(conceptStorageKey,'algorithm',String(q.id),{text:'',choice:index,submitted:true},index===q.answer);setAnswers(previous=>({...previous,[q.id]:index}))}}/>{answers[q.id] !== undefined ? <p className="exam-feedback" data-result={answers[q.id]===q.answer?'correct':'incorrect'} role="status"><strong>{answers[q.id] === q.answer ? '✓ 정답' : '✕ 오답'}</strong> · {q.explanation}</p> : null}</article>)}</div>
       {!items.length ? <p>이 조건에 해당하는 문제가 없습니다.</p> : null}
       <button className="algo-practice-link" onClick={() => setAnswers(previous => Object.fromEntries(Object.entries(previous).filter(([id]) => !items.some(q => q.id === Number(id)))))}>현재 목록 답안 초기화</button>
-    </section> : <div className="content-enter" role="tabpanel">{view === 'wrong' ? <Suspense fallback={<p role="status">오답 기록을 불러오는 중…</p>}><AlgorithmMistakes onStart={()=>changeView('quiz')}/></Suspense> : view === 'exam' ? <ExamPractice onOpenMistakes={()=>changeView('wrong')} /> : isMock ? <section id={viewHashes[view]}><AlgorithmExamPapers sets={algorithmMockSets} kinds={algorithmMockKinds} activeView={view} onSelect={next=>changeView(next as QuizView)} onOpenMistakes={()=>changeView('wrong')}/></section> : isPreExam ? <section id={viewHashes[view]}><Suspense fallback={<p role="status">시험 직전 시험지를 불러오는 중…</p>}><PreExamPapers activeView={view} onSelect={next=>changeView(next as QuizView)} onOpenMistakes={()=>changeView('wrong')}/></Suspense></section> : view === 'traversal' ? <TraversalPractice onOpenMistakes={()=>changeView('wrong')} /> : view === 'rounds' ? <QuickSortPractice /> : <PythonRunner />}</div>}
+    </section> : <div className="content-enter" role="tabpanel">{view === 'wrong' ? <Suspense fallback={<p role="status">오답 기록을 불러오는 중…</p>}><AlgorithmMistakes onStart={()=>changeView('quiz')}/></Suspense> : view === 'exam' ? <ExamPractice onOpenMistakes={()=>changeView('wrong')} /> : isMock ? <section id={viewHashes[view]}><AlgorithmExamPapers sets={algorithmMockSets} kinds={algorithmMockKinds} activeView={view} onSelect={next=>changeView(next as QuizView)} onOpenMistakes={()=>changeView('wrong')}/></section> : isFinal ? <section id={viewHashes[view]}><Suspense fallback={<p role="status">기말 모의고사를 불러오는 중…</p>}><FinalExamPapers activeView={view} onSelect={next=>changeView(next as QuizView)} onOpenMistakes={()=>changeView('wrong')}/></Suspense></section> : isPreExam ? <section id={viewHashes[view]}><Suspense fallback={<p role="status">시험 직전 시험지를 불러오는 중…</p>}><PreExamPapers activeView={view} onSelect={next=>changeView(next as QuizView)} onOpenMistakes={()=>changeView('wrong')}/></Suspense></section> : view === 'traversal' ? <TraversalPractice onOpenMistakes={()=>changeView('wrong')} /> : view === 'rounds' ? <QuickSortPractice /> : <PythonRunner />}</div>}
   </>
 }

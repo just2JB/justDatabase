@@ -8,3 +8,15 @@
 .exam-paper-picker span { font-size: 13px; }
 .exam-paper-picker small { color: #647891; font-size: 12px; line-height: 1.75; margin-top: 7px; }
 .exam-paper-picker button:focus-visible { outline: 3px solid #a4c2ff; outline-offset: 3px; }
+
+/* 중간고사 / 기말고사 선택 */
+.exam-term-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 26px 0 6px; padding: 5px; border: 1px solid #d6e0ea; border-radius: 14px; background: #f3f6f9; }
+.exam-term-switch button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 13px 10px; border: 0; border-radius: 10px; background: transparent; color: #5b6b80; font: inherit; cursor: pointer; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+.exam-term-switch strong { font-size: 16px; }
+.exam-term-switch span { font-size: 12px; }
+.exam-term-switch button[aria-pressed=true] { background: #fff; color: #0d4fd6; box-shadow: 0 1px 4px rgba(15, 40, 80, .14); }
+.exam-term-switch button[aria-pressed=true]:first-child { color: #b4361f; }
+.exam-term-switch button:focus-visible { outline: 3px solid #a4c2ff; outline-offset: 2px; }
+.exam-term-note { margin: 12px 0 0; font-size: 13px; color: #5b6b80; }
+.exam-term-note a { color: #b4361f; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .exam-term-switch strong { font-size: 15px; } .exam-term-switch span { font-size: 11px; } }

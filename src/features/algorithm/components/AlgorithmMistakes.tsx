@@ -19,6 +19,10 @@ export const algorithmReviewSources: ReviewSource[] = [
   ...[...algorithmMockSets,...preExamSets,...finalExamSets].map((set): ReviewSource => ({ key: set.storageKey, label: set.title, course: 'algorithm', format: 'exam', questions: set.questions })),
 ]
 
-export default function AlgorithmMistakes({ onStart }: { onStart: () => void }) {
-  return <MistakeReview course="algorithm" sources={algorithmReviewSources} onStart={onStart} renderQuestion={(_,question)=><SortQuestionVisual key={question.id} question={question}/>} renderAnswer={(_, question, props) => isTraversalGraph(question.graph) ? <TraversalAnswer kind={question.graph} {...props}/> : undefined}/>
+/** 기말 모의고사에서 나온 오답과 그 밖(중간고사 범위) 오답을 나눈다. */
+const finalKeys = new Set(finalExamSets.map(set => set.storageKey))
+const termSources = { mid: algorithmReviewSources.filter(source => !finalKeys.has(source.key)), final: algorithmReviewSources.filter(source => finalKeys.has(source.key)) }
+
+export default function AlgorithmMistakes({ onStart, term = 'mid' }: { onStart: () => void; term?: 'mid' | 'final' }) {
+  return <MistakeReview key={term} course="algorithm" sources={termSources[term]} onStart={onStart} renderQuestion={(_,question)=><SortQuestionVisual key={question.id} question={question}/>} renderAnswer={(_, question, props) => isTraversalGraph(question.graph) ? <TraversalAnswer kind={question.graph} {...props}/> : undefined}/>
 }

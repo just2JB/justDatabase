@@ -6,6 +6,7 @@ import AlgorithmPage from '../features/algorithm/pages/AlgorithmPage'
 
 const DatabaseApp = lazy(() => import('../features/database/DatabaseApp'))
 const EngineeringCourse = lazy(() => import('../features/engineering/EngineeringCourse'))
+const ErgonomicsCourse = lazy(() => import('../features/ergonomics/ErgonomicsCourse'))
 
 export default function App() {
   const params = new URLSearchParams(window.location.search)
@@ -19,5 +20,6 @@ export default function App() {
   if (database) return <Suspense fallback={<div className="course-loading" role="status">학습 페이지를 불러오고 있어요.</div>}><DatabaseApp /></Suspense>
   if (course === 'algorithm') return <AlgorithmPage />
   if (course === 'engineering-project') return <Suspense fallback={<div className="course-loading" role="status">학습 내용을 불러오고 있어요.</div>}><EngineeringCourse /></Suspense>
+  if (course === 'ergonomics') return <Suspense fallback={<div className="course-loading" role="status">학습 내용을 불러오고 있어요.</div>}><ErgonomicsCourse /></Suspense>
   return <div className="course-shell"><a className="skip-link" href="#main">본문으로 이동</a><CourseHeader course={additionalCourse?.id ?? 'home'} />{additionalCourse ? <CourseOverview course={additionalCourse} /> : <CourseHome />}</div>
 }

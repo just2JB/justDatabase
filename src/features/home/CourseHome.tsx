@@ -97,17 +97,17 @@ export default function CourseHome() {
               <span className="course-symbol">
                 <Icon kind={item.icon} />
               </span>
-              <span className="course-tag">{item.id === 'engineering-project' ? '개념 · 예제 · 직접 체험' : '학습 내용 준비 중'}</span>
+              <span className="course-tag">{item.id === 'engineering-project' ? '개념 · 예제 · 직접 체험' : '개념 정리 · 서술형 · 문제 풀이'}</span>
             </div>
             <span className="course-eyebrow">{item.english}</span>
             <h2>{item.title}</h2>
             <p>
-              {item.id === 'engineering-project' ? 'AI 개발 패러다임부터 명세·설계까지.' : '수업 자료와 학습 내용을 정리할 공간입니다.'}
+              {item.id === 'engineering-project' ? 'AI 개발 패러다임부터 명세·설계까지.' : '지각·디스플레이부터 생체신호·인적오류까지.'}
               <br />
-              {item.id === 'engineering-project' ? '1~7주차 개념을 라면 앱 예제로 이해합니다.' : '아직 등록된 수업 자료가 없습니다.'}
+              {item.id === 'engineering-project' ? '1~7주차 개념을 라면 앱 예제로 이해합니다.' : '1~13강 정리와 생체신호 서술형 5문항을 준비합니다.'}
             </p>
             <strong className="course-card-link">
-              {item.id === 'engineering-project' ? '공부 시작하기' : '과목 둘러보기'} <Icon kind="arrow" />
+              공부 시작하기 <Icon kind="arrow" />
             </strong>
           </a>
         ))}

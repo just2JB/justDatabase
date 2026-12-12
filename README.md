@@ -63,6 +63,8 @@ src/
 - 알고리즘도 데이터베이스와 같은 왼쪽 목차·상단 검색·본문 구성. 주제 주소는 `?course=algorithm&topic=foundations`, Python 실습은 `?course=algorithm&topic=practice`입니다.
 - 알고리즘 목차는 `src/features/algorithm/components/AlgorithmSidebar.tsx`, 검색은 `AlgorithmSearch.tsx`, 화면 전환은 `pages/AlgorithmPage.tsx`에서 관리합니다. 모바일은 플로팅 목차를 사용합니다.
 
+- 인간공학과실습(`?course=ergonomics`): 1–13강 강의 자료 기준 개념 정리(`lesson=1`…`13`), 생체신호 서술형 5문항(`page=essay`, 답안 흐름·키워드·체험·모범 답안), 문제 풀기(`page=quiz`, OX·객관식·서술형·오답). 내용은 `src/features/ergonomics/`의 `lessons.ts`, `biosignalEssays.ts`, `questions.ts`, 체험은 `BiosignalLab.tsx`에서 관리합니다.
+
 - Vite + React + TypeScript
 - 학습 홈(`/`)에서 데이터베이스(`?course=database`)와 컴퓨터 알고리즘(`?course=algorithm`) 선택
 - 기존 데이터베이스의 `?page=...` 주소는 유지하며, 알고리즘은 주제별 과목 안내와 Python 연습실 제공

@@ -225,3 +225,12 @@
   .fr-status { font-size: 13px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .fr-cells > span, .fr-grid td, .fr-node circle, .fr-knap-bar span { transition: none; } }
+
+/* 코드로 트리 만들기 */
+.fr-build { display: grid; gap: 14px; }
+.fr-build .fr-tree { max-width: 460px; justify-self: center; width: 100%; }
+.fr-build .fr-mini { grid-column: 1 / -1; }
+.fr-build-code { margin: 0; padding: 12px 14px; border-radius: 10px; background: #1e293b; color: #cbd5e1; font: 13px/1.9 Consolas, 'D2Coding', monospace; white-space: pre; overflow-x: auto; }
+.fr-build-code mark { background: #fde047; color: #1f2d3d; border-radius: 3px; padding: 1px 0; }
+.fr-build-code .hl { background: #fde047; color: #1f2d3d; border-radius: 3px; }
+.fr-build-code .done { color: #86efac; }

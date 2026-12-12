@@ -67,11 +67,11 @@ function layoutBinary<T extends { id: string; left?: T; right?: T }>(root: T, la
   go(root, 0)
   return out
 }
-export function TreeSvg({ root, nodeCls, note, dots, gapX = 56, gapY = 66 }: { root: BT; nodeCls?: (id: string) => string | undefined; note?: (id: string) => string | undefined; dots?: 'pre' | 'in' | 'post'; gapX?: number; gapY?: number }) {
+export function TreeSvg({ root, nodeCls, note, dots, gapX = 56, gapY = 66, edgeVisible }: { root: BT; nodeCls?: (id: string) => string | undefined; note?: (id: string) => string | undefined; dots?: 'pre' | 'in' | 'post'; gapX?: number; gapY?: number; edgeVisible?: (childId: string) => boolean }) {
   const nodes = layoutBinary(root, n => n.label, gapX, gapY)
   const width = Math.max(...nodes.map(n => n.x)) + 34, height = Math.max(...nodes.map(n => n.y)) + 40
   return <svg className="fr-tree" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`이진 트리, 노드 ${nodes.map(n => n.label).join(', ')}`}>
-    {nodes.filter(n => n.parent).map(n => <line key={`e${n.id}`} className="fr-tree-edge" x1={n.parent!.x} y1={n.parent!.y} x2={n.x} y2={n.y} />)}
+    {nodes.filter(n => n.parent && (edgeVisible?.(n.id) ?? true)).map(n => <line key={`e${n.id}`} className="fr-tree-edge" x1={n.parent!.x} y1={n.parent!.y} x2={n.x} y2={n.y} />)}
     {nodes.map(n => <g key={n.id} className={`fr-node ${nodeCls?.(n.id) ?? ''}`}><circle cx={n.x} cy={n.y} r="17" /><text x={n.x} y={n.y + 5} textAnchor="middle">{n.label}</text>{note?.(n.id) ? <text className="fr-node-note" x={n.x + 24} y={n.y - 14} textAnchor="start">{note(n.id)}</text> : null}{dots ? <circle className="fr-dot" cx={dots === 'pre' ? n.x - 24 : dots === 'post' ? n.x + 24 : n.x} cy={dots === 'in' ? n.y + 24 : n.y} r="5" /> : null}</g>)}
   </svg>
 }

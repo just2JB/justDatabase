@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import FloatingContents from '../../../shared/components/FloatingContents'
 import { StudySection } from '../../../shared/components/StudyComponents'
-import { BlurayVisual, HeightVisual, TraversalVisual } from './TreeVisuals'
+import { BlurayVisual, HeightVisual, TraversalVisual, TreeBuildVisual } from './TreeVisuals'
 import { CountingVisual, HorspoolVisual } from './SpaceVisuals'
 import { BinomialVisual, FibTreeVisual, FloydOutput, FloydVisual, KnapsackVisual, LcsVisual } from './DpVisuals'
 import { CoinCompare, DijkstraVisual, FractionalVisual, HuffmanVisual, KruskalVisual, PrimVisual } from './GreedyVisuals'
@@ -97,6 +97,16 @@ const npOx: Ox[] = [
 
 const sections: Record<FinalTopicId, Sec[]> = {
   'final-tree': [
+    { id: 'ft-build', title: '코드로 트리 만들기 · TNode가 실행되는 순서', body: <>
+      <Key>문제의 트리는 보통 <code>root = TNode(7, TNode(3, …), TNode(5, …))</code>처럼 한 줄로 주어집니다. <b>TNode(데이터, 왼쪽, 오른쪽)</b> 순서이고, 오른쪽 자식만 있으면 왼쪽 자리에 <b>None</b>을 씁니다. 인자를 생략하면 None이 들어갑니다.</Key>
+      <Code title="TNode 클래스 (과제·특강)">{`class TNode:
+    def __init__(self, data, left=None, right=None):
+        self.data = data
+        self.left = left
+        self.right = right`}</Code>
+      <TreeBuildVisual />
+      <Trap>괄호를 읽을 때는 <b>“TNode( 바로 뒤 값 = 부모, 그 뒤 첫 번째 TNode = 왼쪽, 두 번째 = 오른쪽”</b>으로 끊어 읽으세요. <code>TNode(1, TNode(6))</code>은 6이 <b>왼쪽</b> 자식이고, <code>TNode(2, None, TNode(4))</code>는 4가 <b>오른쪽</b> 자식입니다. 이 차이가 중위 순회 결과를 바꿉니다.</Trap>
+    </> },
     { id: 'ft-traversal', title: '이진 트리 순회 · 출력 순서 바로 쓰기', body: <>
       <Key>세 함수의 코드는 <b>print 줄의 위치</b>만 다릅니다. print가 재귀 호출 두 줄의 앞이면 전위, 사이면 중위, 뒤면 후위입니다. 레벨 순회는 재귀가 아니라 <b>큐</b>를 씁니다(BFS).</Key>
       <Code title="과제·특강 코드">{TREE_CODE}</Code>
@@ -271,6 +281,7 @@ export default function FinalReview({ topic, onJump }: { topic: FinalTopicId; on
     <FloatingContents links={list.map(s => ({ title: s.title, target: s.id }))} onJump={onJump} />
     {list.map((s, i) => <StudySection key={s.id} id={s.id} number={String(i + 1).padStart(2, '0')} title={s.title}><div className="fr-body">{s.body}</div></StudySection>)}
     <div className="algo-controls fr-next">
+      <a className="algo-practice-link" href={`?course=algorithm&topic=quiz${topic === 'final-summary' ? '' : `&qtopic=${topic}`}#final-concept-practice`}>{topic === 'final-summary' ? '기말 개념 문제 전체 풀기' : '이 단원 개념 문제 풀기'} →</a>
       {next ? <a className="algo-practice-link" href={`?course=algorithm&topic=${next.id}`}>다음 정리: {next.title} →</a> : null}
       <a className="algo-practice-link" href="?course=algorithm&topic=quiz#final-exam-1">기말 모의고사 풀기 →</a>
     </div>

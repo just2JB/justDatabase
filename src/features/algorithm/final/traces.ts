@@ -9,6 +9,62 @@ const t = (label: string, left?: BT, right?: BT): BT => ({ id: label, label, lef
 /** 2차 퀴즈 특강 트리: TNode(7, TNode(3, TNode(9), TNode(1, TNode(6))), TNode(5, TNode(2, None, TNode(4)), TNode(8))) */
 export const quizTree = t('7', t('3', t('9'), t('1', t('6'))), t('5', t('2', undefined, t('4')), t('8')))
 
+/** 모의고사에 나온 다른 트리들 */
+export const tree2 = t('A', t('B', t('D'), t('E', t('G'), t('H'))), t('C', undefined, t('F', t('I'))))
+export const tree3 = t('1', t('2', t('4', undefined, t('7')), t('5')), t('3', t('6', t('8'), t('9'))))
+
+// ------------------------------------------------------------------ 5장 · 코드로 트리 만들기
+export type BuildFrame = { text: string; created: string[]; span?: [number, number]; current?: string; line?: number }
+/** root = TNode(...) 한 줄짜리 중첩 생성 코드와, 안쪽 TNode부터 실행되는 순서(= 후위 순서)를 만든다. */
+export function nestedBuild(root: BT, quote: boolean) {
+  const spans: Record<string, [number, number]> = {}
+  const lit = (n: BT) => quote ? `'${n.label}'` : n.label
+  const emit = (n: BT, at: number): string => {
+    let out = `TNode(${lit(n)}`
+    if (n.left || n.right) out += ', ' + (n.left ? emit(n.left, at + out.length + 2) : 'None')
+    if (n.right) out += ', ' + emit(n.right, at + out.length + 2)
+    out += ')'
+    spans[n.id] = [at, at + out.length]
+    return out
+  }
+  const prefix = 'root = '
+  let code = prefix + emit(root, prefix.length)
+  // 특강 코드처럼 루트의 왼쪽 인자 뒤에서 줄을 바꾼다
+  if (root.left && root.right) {
+    const cut = spans[root.left.id][1] + 1, pad = '\n' + ' '.repeat(prefix.length + 'TNode('.length + lit(root).length + 2)
+    code = code.slice(0, cut) + pad.slice(0, 1) + pad.slice(1) + code.slice(cut + 1)
+    const shift = pad.length - 1
+    for (const id in spans) { const [a, b] = spans[id]; spans[id] = [a >= cut ? a + shift : a, b > cut ? b + shift : b] }
+  }
+  const frames: BuildFrame[] = [{ text: '파이썬은 함수를 부르기 전에 인자부터 계산합니다. 그래서 가장 바깥 TNode(루트)는 맨 마지막에 만들어지고, 가장 안쪽 TNode부터 만들어집니다.', created: [] }]
+  const created: string[] = []
+  const go = (n: BT) => {
+    if (n.left) go(n.left)
+    if (n.right) go(n.right)
+    created.push(n.id)
+    const kids = [n.left && `left = ${n.left.label}`, n.right && `right = ${n.right.label}`].filter(Boolean)
+    frames.push({ text: `TNode(${lit(n)}${kids.length ? ', …' : ''}) 실행 → 노드 ${n.label} 생성${kids.length ? `, 이미 만들어진 자식을 연결: ${kids.join(', ')}` : ' (자식 없음: left = right = None)'}${!n.left && n.right ? '. 왼쪽 자리에 None을 써야 오른쪽 자식이 됩니다' : ''}`, created: [...created], span: spans[n.id], current: n.id })
+  }
+  go(root)
+  frames.push({ text: `완성. 노드가 만들어진 순서 ${created.join(' → ')} 는 후위 순회 순서와 같습니다. 마지막에 만든 루트(${root.label})가 root 변수에 들어갑니다.`, created: [...created] })
+  return { code, frames }
+}
+
+/** 노드를 먼저 모두 만들고 .left/.right 대입으로 연결하는 방식 */
+export function linkBuild(root: BT, quote: boolean) {
+  const lit = (n: BT) => quote ? `'${n.label}'` : n.label
+  const name = (n: BT) => `n${n.label}`
+  const all: BT[] = []; const q = [root]
+  while (q.length) { const n = q.shift()!; all.push(n); if (n.left) q.push(n.left); if (n.right) q.push(n.right) }
+  const lines: string[] = [], frames: BuildFrame[] = [{ text: '노드를 먼저 하나씩 만들고, 그다음 .left / .right에 대입해 연결하는 방식입니다.', created: [] }]
+  const created: string[] = [], linked: string[] = []
+  for (const n of all) { lines.push(`${name(n)} = TNode(${lit(n)})`); created.push(n.id); frames.push({ text: `${name(n)} = TNode(${lit(n)}) → 노드 ${n.label}만 생성. 아직 아무것과도 연결되지 않았습니다.`, created: [...created], current: n.id, line: lines.length - 1 }) }
+  for (const n of all) for (const side of ['left', 'right'] as const) { const c = n[side]; if (!c) continue; lines.push(`${name(n)}.${side} = ${name(c)}`); linked.push(c.id); frames.push({ text: `${name(n)}.${side} = ${name(c)} → ${n.label}의 ${side === 'left' ? '왼쪽' : '오른쪽'} 자식이 ${c.label}`, created: [...created, ...linked.map(id => `link:${id}`)], current: c.id, line: lines.length - 1 }) }
+  lines.push(`root = ${name(root)}`)
+  frames.push({ text: `root = ${name(root)} → 위 중첩 방식과 똑같은 트리입니다.`, created: [...created, ...linked.map(id => `link:${id}`)], line: lines.length - 1 })
+  return { code: lines.join('\n'), frames }
+}
+
 export type TraversalMode = 'pre' | 'in' | 'post' | 'level'
 export type TraversalFrame = { text: string; current?: string; printed: string[]; stack: string[]; queue?: string[] }
 

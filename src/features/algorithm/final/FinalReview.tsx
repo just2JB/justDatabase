@@ -281,6 +281,7 @@ export default function FinalReview({ topic, onJump }: { topic: FinalTopicId; on
     <FloatingContents links={list.map(s => ({ title: s.title, target: s.id }))} onJump={onJump} />
     {list.map((s, i) => <StudySection key={s.id} id={s.id} number={String(i + 1).padStart(2, '0')} title={s.title}><div className="fr-body">{s.body}</div></StudySection>)}
     <div className="algo-controls fr-next">
+      {topic !== 'final-summary' ? <a className="algo-practice-link" href={`?course=algorithm&topic=quiz&qtopic=${topic}#final-visual-practice`}>이 단원 시각화 문제 (직접 눌러 풀기) →</a> : null}
       <a className="algo-practice-link" href={`?course=algorithm&topic=quiz${topic === 'final-summary' ? '' : `&qtopic=${topic}`}#final-concept-practice`}>{topic === 'final-summary' ? '기말 개념 문제 전체 풀기' : '이 단원 개념 문제 풀기'} →</a>
       {next ? <a className="algo-practice-link" href={`?course=algorithm&topic=${next.id}`}>다음 정리: {next.title} →</a> : null}
       <a className="algo-practice-link" href="?course=algorithm&topic=quiz#final-exam-1">기말 모의고사 풀기 →</a>

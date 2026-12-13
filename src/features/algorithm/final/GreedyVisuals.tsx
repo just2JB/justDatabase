@@ -13,7 +13,7 @@ export function CoinCompare() {
   </article> })}</div>
 }
 
-const fracObj: [string, number, number][] = [['A', 10, 80], ['B', 12, 120], ['C', 8, 60]]
+export const fracObj: [string, number, number][] = [['A', 10, 80], ['B', 12, 120], ['C', 8, 60]]
 export function FractionalVisual() {
   const frames = useMemo(() => fractionalFrames(fracObj, 18), [])
   const colors: Record<string, string> = { A: '#9cc3f5', B: '#94d3ae', C: '#f6c88a' }
@@ -25,9 +25,9 @@ export function FractionalVisual() {
 }
 
 // 13주차 Prim 그래프 (A~G)
-const primNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
-const primEdges: Edge[] = [{ a: 0, b: 1, w: 29 }, { a: 0, b: 5, w: 10 }, { a: 1, b: 2, w: 16 }, { a: 1, b: 6, w: 15 }, { a: 2, b: 3, w: 12 }, { a: 3, b: 4, w: 22 }, { a: 3, b: 6, w: 18 }, { a: 4, b: 5, w: 27 }, { a: 4, b: 6, w: 25 }]
-const primPos: GNode[] = [[60, 70], [230, 40], [390, 100], [370, 260], [200, 300], [50, 230], [230, 170]].map(([x, y], id) => ({ id, x, y, label: primNames[id] }))
+export const primNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+export const primEdges: Edge[] = [{ a: 0, b: 1, w: 29 }, { a: 0, b: 5, w: 10 }, { a: 1, b: 2, w: 16 }, { a: 1, b: 6, w: 15 }, { a: 2, b: 3, w: 12 }, { a: 3, b: 4, w: 22 }, { a: 3, b: 6, w: 18 }, { a: 4, b: 5, w: 27 }, { a: 4, b: 6, w: 25 }]
+export const primPos: GNode[] = [[60, 70], [230, 40], [390, 100], [370, 260], [200, 300], [50, 230], [230, 170]].map(([x, y], id) => ({ id, x, y, label: primNames[id] }))
 export function PrimVisual() {
   const frames = useMemo(() => primFrames(primNames, primEdges), [])
   return <Player title="Prim · 13주차 과제 그래프, 시작 A" frames={frames}>{f => <><div className="fr-split">
@@ -37,8 +37,8 @@ export function PrimVisual() {
 }
 
 // 13주차 Kruskal 그래프 (1~7)
-const kEdges: Edge[] = [{ a: 1, b: 2, w: 29 }, { a: 1, b: 5, w: 75 }, { a: 2, b: 3, w: 35 }, { a: 2, b: 6, w: 34 }, { a: 3, b: 4, w: 7 }, { a: 4, b: 6, w: 23 }, { a: 4, b: 7, w: 13 }, { a: 5, b: 6, w: 53 }, { a: 6, b: 7, w: 25 }]
-const kPos: GNode[] = [[1, 60, 70], [2, 210, 40], [3, 380, 70], [4, 390, 240], [5, 60, 270], [6, 210, 190], [7, 290, 300]].map(([id, x, y]) => ({ id, x, y, label: String(id) }))
+export const kEdges: Edge[] = [{ a: 1, b: 2, w: 29 }, { a: 1, b: 5, w: 75 }, { a: 2, b: 3, w: 35 }, { a: 2, b: 6, w: 34 }, { a: 3, b: 4, w: 7 }, { a: 4, b: 6, w: 23 }, { a: 4, b: 7, w: 13 }, { a: 5, b: 6, w: 53 }, { a: 6, b: 7, w: 25 }]
+export const kPos: GNode[] = [[1, 60, 70], [2, 210, 40], [3, 380, 70], [4, 390, 240], [5, 60, 270], [6, 210, 190], [7, 290, 300]].map(([id, x, y]) => ({ id, x, y, label: String(id) }))
 export function KruskalVisual() {
   const frames = useMemo(() => kruskalFrames(7, kEdges), [])
   return <Player title="Kruskal · 13주차 과제 그래프 (정점 1~7)" frames={frames}>{f => { const key = (e: Edge) => `${e.a}-${e.b}`; const acc = new Set(f.accepted.map(i => key(f.sorted[i]))), rej = new Set(f.rejected.map(i => key(f.sorted[i]))), cur = f.sorted[f.idx]; return <><div className="fr-split">
@@ -51,11 +51,11 @@ export function KruskalVisual() {
 }
 
 // 13주차 Dijkstra 그래프
-const dNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+export const dNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
 const I = INF
-const dAdj = [[0, 7, I, I, 3, 10, I], [7, 0, 4, 10, 2, 6, I], [I, 4, 0, 2, I, I, I], [I, 10, 2, 0, 11, 9, 4], [3, 2, I, 11, 0, I, 5], [10, 6, I, 9, I, 0, I], [I, I, I, 4, 5, I, 0]]
-const dEdges: Edge[] = dAdj.flatMap((row, a) => row.map((w, b) => ({ a, b, w })).filter(e => e.b > a && e.w > 0 && e.w < INF))
-const dPos: GNode[] = [[40, 170], [180, 100], [340, 45], [420, 175], [180, 270], [250, 32], [330, 290]].map(([x, y], id) => ({ id, x, y, label: dNames[id] }))
+export const dAdj = [[0, 7, I, I, 3, 10, I], [7, 0, 4, 10, 2, 6, I], [I, 4, 0, 2, I, I, I], [I, 10, 2, 0, 11, 9, 4], [3, 2, I, 11, 0, I, 5], [10, 6, I, 9, I, 0, I], [I, I, I, 4, 5, I, 0]]
+export const dEdges: Edge[] = dAdj.flatMap((row, a) => row.map((w, b) => ({ a, b, w })).filter(e => e.b > a && e.w > 0 && e.w < INF))
+export const dPos: GNode[] = [[40, 170], [180, 100], [340, 45], [420, 175], [180, 270], [250, 32], [330, 290]].map(([x, y], id) => ({ id, x, y, label: dNames[id] }))
 export function DijkstraVisual() {
   const frames = useMemo(() => dijkstraFrames(dNames, dAdj, 0), [])
   return <Player title="Dijkstra · 13주차 과제 그래프, 시작 A" frames={frames}>{f => <><div className="fr-split">
@@ -64,7 +64,7 @@ export function DijkstraVisual() {
   </div><Out title="print('Step%2d:' % (i+1), dist)" lines={f.printed} /></>}</Player>
 }
 
-const huffFreq: [string, number][] = [['A', 5], ['B', 9], ['C', 12], ['D', 13], ['E', 16], ['F', 45]]
+export const huffFreq: [string, number][] = [['A', 5], ['B', 9], ['C', 12], ['D', 13], ['E', 16], ['F', 45]]
 export function HuffmanVisual() {
   const { frames, codes } = useMemo(() => huffmanFrames(huffFreq), [])
   return <Player title="허프만 코드 · 빈도 A5 B9 C12 D13 E16 F45" frames={frames}>{f => <div>

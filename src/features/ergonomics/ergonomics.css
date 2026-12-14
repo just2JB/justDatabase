@@ -97,3 +97,35 @@
 .ergo-pill{font-weight:700;color:#0757ff}
 .ergo-cop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:760px){.ergo-exam,.ergo-mvc,.ergo-cop{grid-template-columns:1fr}.ergo-essay-tabs button{font-size:12px}.ergo-section>h3{font-size:16px}}
+
+#ergonomics-sidebar .ergo-must-link:not(.current){color:#c81e33;font-weight:800}
+.ergo-must-banner{display:block;width:100%;text-align:left;margin-bottom:12px;padding:20px 24px;border:2px solid #d7263d;border-radius:14px;background:#fff1f2;cursor:pointer;font:inherit;color:#3b1a1f}
+.ergo-must-banner:hover{background:#ffe4e7}
+.ergo-must-banner .course-eyebrow{color:#c81e33}
+.ergo-must-banner strong{display:block;font-size:19px;margin:6px 0}
+.ergo-must-banner em{font-style:normal;font-size:13px;font-weight:700;color:#c81e33}
+.ergo-must{max-width:880px;margin:auto}
+.ergo-must-bar{position:sticky;top:0;z-index:3;display:grid;gap:4px;padding:10px 0 12px;background:#fff;border-bottom:1px solid #e8edf4}
+.ergo-must-bar .ergo-toggle{margin:4px 0}
+.ergo-must-progress{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:12.5px;color:#61708b}
+.ergo-must-progress button{border:0;background:none;color:#0757ff;font:inherit;font-size:12px;cursor:pointer}
+.ergo-must-group h2{font-size:18px;margin:26px 0 10px;padding-left:10px;border-left:4px solid #d7263d}
+.ergo-must-group ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ergo-must-group li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:12px 14px;border:1px solid #e1e8f2;border-radius:10px;background:#fff;scroll-margin-top:130px}
+.ergo-must-group li.done{background:#f4fbf7;border-color:#bfe5cf}
+.ergo-must-group li.done strong{color:#13794f}
+.ergo-must-check input{width:18px;height:18px;margin-top:2px;accent-color:#13a36b;cursor:pointer}
+.ergo-must-group strong{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14.5px;color:#13294b}
+.ergo-must-group strong em{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:#eef2f7;color:#61708b}
+.ergo-must-group strong em.tag-essay{background:#fff1e6;color:#b4400f}
+.ergo-must-group strong em.tag-past{background:#ffe9ec;color:#c81e33}
+.ergo-must-group strong em.tag-num{background:#eaf1ff;color:#0757ff}
+.ergo-must-group strong em.tag-out{background:#f1f1f1;color:#6b6b6b}
+.ergo-must-group li p{margin:6px 0 0;font-size:14px;line-height:1.85;color:#2b3c57}
+.ergo-must-reveal{margin-top:8px;padding:9px 12px;width:100%;border:1px dashed #b8c4d6;border-radius:8px;background:#f7f9fc;color:#61708b;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ergo-must-reveal:hover{border-color:#0757ff;color:#0757ff}
+.ergonomics-shell .ergo-toggle{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;gap:2px;padding:3px;margin:12px 0;border-radius:11px;background:#eef2f8;border:1px solid #e3e9f2}
+.ergonomics-shell .ergo-toggle button{padding:7px 14px;border:0;border-radius:8px;background:transparent;color:#5b6b84;font:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.ergonomics-shell .ergo-toggle button:hover{color:#13294b}
+.ergonomics-shell .ergo-toggle button[aria-pressed=true]{background:#fff;color:#0757ff;box-shadow:0 1px 3px rgba(16,24,40,.12),0 0 0 1px #d6e1f2}
+.ergonomics-shell .ergo-toggle button:focus-visible,.ergonomics-shell .ev-button:focus-visible,.ergonomics-shell .ev-steps button:focus-visible,.ergonomics-shell .ev-cases button:focus-visible,.ergonomics-shell .ev-cards button:focus-visible{outline:2px solid #0757ff;outline-offset:2px}

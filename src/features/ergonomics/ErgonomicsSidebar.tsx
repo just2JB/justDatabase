@@ -35,6 +35,7 @@ export default function ErgonomicsSidebar({ page, onNavigate }: { page: string; 
       <nav className="compact-toc" aria-label="주제별 목차">
         <p className="nav-label">시험 대비</p>
         {link('guide', '시험 안내 · 전체 지도')}
+        {link('must', '이건 무조건 외운다', 'ergo-must-link')}
         {link('essay', '생체신호 서술형 5문항', 'ergo-essay-link')}
         <p className="nav-label">강의별 개념 정리</p>
         {ergonomicsLessons.map(lesson => link(`lesson-${lesson.id}`, `${lesson.no} ${lesson.title}`))}

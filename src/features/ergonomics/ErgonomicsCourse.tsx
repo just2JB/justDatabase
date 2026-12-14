@@ -9,6 +9,8 @@ import { pastQuestions } from './pastExam'
 import ErgoVisual from './ErgoVisuals'
 import ErgonomicsSearch, { type SearchTarget } from './ErgonomicsSearch'
 import { lessonVisuals } from './visualMeta'
+import MustKnow from './MustKnow'
+import { mustCount } from './mustKnowData'
 import '../engineering/engineering.css'
 import './ergonomics.css'
 
@@ -21,7 +23,7 @@ function readRoute(): Route {
   const lesson = params.get('lesson'), page = params.get('page'), view = params.get('view'), essay = params.get('essay')
   const known = ergonomicsLessons.some(item => item.id === lesson)
   return {
-    page: known ? `lesson-${lesson}` : page === 'essay' || page === 'quiz' ? page : 'guide',
+    page: known ? `lesson-${lesson}` : page === 'essay' || page === 'quiz' || page === 'must' ? page : 'guide',
     essay: biosignalEssays.some(item => item.id === essay) ? essay! : biosignalEssays[0]!.id,
     view: view === 'past' || view === 'mock1' || view === 'mock2' || view === 'ox' || view === 'choice' || view === 'wrong' ? view : 'written',
   }
@@ -34,6 +36,7 @@ function routeUrl(route: Route) {
   url.searchParams.set('course', 'ergonomics')
   if (route.page.startsWith('lesson-')) url.searchParams.set('lesson', route.page.slice(7))
   else if (route.page === 'essay') { url.searchParams.set('page', 'essay'); url.searchParams.set('essay', route.essay) }
+  else if (route.page === 'must') url.searchParams.set('page', 'must')
   else if (route.page === 'quiz') { url.searchParams.set('page', 'quiz'); url.searchParams.set('view', route.view) }
   return url
 }
@@ -49,6 +52,11 @@ function Guide({ go, onPast }: { go: (page: string) => void; onPast: () => void 
   return <>
     <header className="eng-intro"><span className="course-eyebrow">HUMAN FACTORS & ERGONOMICS LAB</span><h1>인간공학과실습</h1><p>강의 자료 1–13강을 시험 형식에 맞춰 정리했습니다.</p></header>
     <section className="ergo-exam" aria-label="시험 안내">{examInfo.map(([k, v]) => <div key={k}><span>{k}</span><p>{v}</p></div>)}</section>
+    <button type="button" className="ergo-must-banner" onClick={() => go('must')}>
+      <span className="course-eyebrow">시험 직전 · 최우선</span>
+      <strong>이건 무조건 외운다 · {mustCount}개</strong>
+      <em>서술형 5문항 핵심, 기출 개념, 숫자·공식만 모았습니다. 답 가리고 암기 테스트 →</em>
+    </button>
     <button type="button" className="ergo-essay-banner" onClick={() => go('essay')}>
       <span className="course-eyebrow">반드시 준비 · 생체신호 실험실습</span>
       <strong>생체신호 서술형은 아래 5문항 중에서만 출제됩니다</strong>
@@ -117,7 +125,7 @@ export default function ErgonomicsCourse() {
   }, [])
   const lessonIndex = ergonomicsLessons.findIndex(l => `lesson-${l.id}` === route.page)
   const lesson = ergonomicsLessons[lessonIndex]
-  const label = lesson ? `${lesson.no} ${lesson.title}` : route.page === 'essay' ? '생체신호 서술형' : route.page === 'quiz' ? '문제 풀기' : '시험 안내'
+  const label = lesson ? `${lesson.no} ${lesson.title}` : route.page === 'essay' ? '생체신호 서술형' : route.page === 'must' ? '무조건 외울 것' : route.page === 'quiz' ? '문제 풀기' : '시험 안내'
   useEffect(() => { document.title = `${label} · 인간공학 · justStudy` }, [label])
   useLayoutEffect(() => { if (scrollKey) window.scrollTo({ top: 0, behavior: 'instant' }) }, [scrollKey])
   function push(next: Route, scroll = true) {
@@ -147,6 +155,7 @@ export default function ErgonomicsCourse() {
     <main id="main"><header className="topbar"><span>인간공학 <span className="slash">/</span> {label}</span><ErgonomicsSearch onSelect={search} /></header>
       <div className="document eng-main page-enter">
         {route.page === 'quiz' ? <Suspense fallback={<p role="status">문제를 불러오고 있어요.</p>}><ErgonomicsPractice view={route.view} onNavigate={view => push({ ...route, page: 'quiz', view })} /></Suspense>
+          : route.page === 'must' ? <MustKnow />
           : route.page === 'essay' ? <EssayView essayId={route.essay} onSelect={essay => push({ ...route, essay }, false)} onPractice={() => push({ ...route, page: 'quiz', view: 'written' })} />
           : lesson ? <LessonView lesson={lesson} index={lessonIndex} go={go} />
           : <Guide go={go} onPast={() => push({ ...route, page: 'quiz', view: 'past' })} />}

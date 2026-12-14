@@ -51,16 +51,21 @@
 .ev-figure rect.face{fill:rgba(7,87,255,.16);stroke:#0757ff}
 .ev-figure{cursor:pointer}
 .ev-guide line{stroke:#13a36b;stroke-width:1.5;stroke-dasharray:5 4}
-.ev-button{margin-top:10px;padding:8px 13px;border:1px solid #bed2f5;border-radius:8px;background:#eef5ff;color:#0757ff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.ev-button[aria-pressed=true]{background:#0757ff;color:#fff}
+.ev-button{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;border:1px solid #cfd9e8;border-radius:9px;background:#fff;color:#253956;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06);transition:border-color .15s,color .15s,background .15s}
+.ev-button::before{content:'↻';font-size:13px;color:#7d8ea8}
+.ev-button:hover{border-color:#0757ff;color:#0757ff}
+.ev-button[aria-pressed=true]{background:#eef4ff;border-color:#0757ff;color:#0757ff}
+.ev-button[aria-pressed=true]::before{content:'✓';color:#0757ff}
 
 .ev-chunks{display:flex;flex-wrap:wrap;gap:6px}
 .ev-chunks span{min-width:34px;padding:8px 10px;border-radius:7px;background:#eef4ff;color:#13294b;font-size:18px;font-weight:700;text-align:center;letter-spacing:2px}
 .ev-bar{fill:#a9c3f5}.ev-bar.hot{fill:#0757ff}
 
 .ev-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.ev-steps button{display:grid;gap:4px;text-align:left;padding:12px;border:1px solid #d6e0ee;border-radius:10px;background:#f8fafd;font:inherit;cursor:pointer}
-.ev-steps button[aria-pressed=true]{border-color:#0757ff;background:#eef4ff}
+.ev-steps button{display:grid;gap:5px;text-align:left;padding:12px 14px;border:1px solid #dde5f0;border-radius:11px;background:#fff;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ev-steps button:hover{border-color:#b9cbea}
+.ev-steps button[aria-pressed=true]{border-color:#0757ff;box-shadow:0 0 0 3px #e3ecff}
+.ev-steps button:not([aria-pressed=true]) span{background:#c9d6e8}
 .ev-steps span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#0757ff;color:#fff;font-size:11px;font-weight:700}
 .ev-steps strong{font-size:13.5px;color:#13294b}
 .ev-steps em{font-style:normal;font-size:12px;color:#61708b}
@@ -78,8 +83,9 @@
 .ev-matrix{border-collapse:collapse;font-size:12px;margin-top:10px;min-width:640px;width:100%}
 .ev-matrix th,.ev-matrix td{border:1px solid #e1e8f2;padding:6px;text-align:center}
 .ev-matrix thead th{background:#f1f5fb}
-.ev-matrix thead button{border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:#253956;cursor:pointer}
-.ev-matrix thead button[aria-pressed=true]{color:#0757ff}
+.ev-matrix thead button{border:0;border-radius:6px;padding:4px 6px;background:none;font:inherit;font-size:11.5px;font-weight:700;color:#253956;cursor:pointer}
+.ev-matrix thead button:hover{background:#e3ecff}
+.ev-matrix thead button[aria-pressed=true]{background:#0757ff;color:#fff}
 .ev-matrix tbody th{text-align:left;white-space:nowrap;background:#fbfcfe;font-weight:600}
 .ev-matrix tbody th small{display:block;font-size:10px;color:#8a95a9;font-weight:400}
 .ev-matrix td.g{background:#cfe9c4;color:#2c6b1c}
@@ -135,9 +141,11 @@
 .ev-share span:first-of-type{left:10px;color:#b4400f}.ev-share span:last-of-type{right:10px;color:#fff;mix-blend-mode:normal}
 
 .ev-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
-.ev-cards button{display:grid;gap:6px;text-align:left;padding:12px;border:1px solid #d6e0ee;border-radius:10px;background:#f8fafd;font:inherit;cursor:pointer}
+.ev-cards button{display:grid;gap:6px;text-align:left;padding:12px 14px;border:1px solid #dde5f0;border-radius:11px;background:#fff;font:inherit;cursor:pointer;transition:border-color .15s}
+.ev-cards button:hover{border-color:#b9cbea}
 .ev-cards button span{font-size:13px;color:#253956}
-.ev-cards button strong{font-size:12.5px;color:#8a95a9}
+.ev-cards button strong{font-size:12.5px;color:#7d8ea8;font-weight:600}
+.ev-cards button:not([aria-expanded=true]) strong::before{content:'＋ '}
 .ev-cards button[aria-expanded=true]{border-color:#13a36b;background:#effaf4}
 .ev-cards button[aria-expanded=true] strong{color:#13794f}
 
@@ -153,9 +161,10 @@
 .ev-gauge b{position:absolute;top:24px;transform:translateX(-50%);font-size:11px;color:#61708b}
 .ev-gauge b::before{content:'';position:absolute;left:50%;top:-26px;height:24px;border-left:2px dashed #61708b}
 
-.ev-cases{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.ev-cases button{padding:8px 11px;border:1px solid #d6e0ee;border-radius:8px;background:#f8fafd;font:inherit;font-size:12.5px;cursor:pointer;text-align:left}
-.ev-cases button[aria-pressed=true]{border-color:#0757ff;background:#eef4ff;color:#0757ff;font-weight:600}
+.ev-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-top:10px}
+.ev-cases button{padding:10px 12px 10px 14px;border:1px solid #dde5f0;border-left:3px solid #dde5f0;border-radius:9px;background:#fff;color:#3a4a62;font:inherit;font-size:13px;line-height:1.5;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.ev-cases button:hover{border-color:#b9cbea;border-left-color:#8fb0f5}
+.ev-cases button[aria-pressed=true]{border-color:#c7d9fb;border-left-color:#0757ff;background:#f3f7ff;color:#13294b;font-weight:600}
 .ev-link{stroke:#c9d6e8;stroke-width:3}.ev-link.on{stroke:#e07a2f}
 .ev-core{fill:#eef4ff;stroke:#0757ff;stroke-width:2}
 .ev-click{cursor:pointer}

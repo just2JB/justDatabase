@@ -5,6 +5,7 @@ import { biosignalEssays } from './biosignalEssays'
 import ErgonomicsSidebar from './ErgonomicsSidebar'
 import BiosignalLab from './BiosignalLab'
 import type { ErgonomicsView } from './ErgonomicsPractice'
+import { pastQuestions } from './pastExam'
 import '../engineering/engineering.css'
 import './ergonomics.css'
 
@@ -19,7 +20,7 @@ function readRoute(): Route {
   return {
     page: known ? `lesson-${lesson}` : page === 'essay' || page === 'quiz' ? page : 'guide',
     essay: biosignalEssays.some(item => item.id === essay) ? essay! : biosignalEssays[0]!.id,
-    view: view === 'ox' || view === 'choice' || view === 'wrong' ? view : 'written',
+    view: view === 'past' || view === 'ox' || view === 'choice' || view === 'wrong' ? view : 'written',
   }
 }
 
@@ -41,7 +42,7 @@ const examInfo = [
   ['서술형', '수업에서 설명한 흐름을 이해하고 그 흐름대로 서술'],
 ]
 
-function Guide({ go }: { go: (page: string) => void }) {
+function Guide({ go, onPast }: { go: (page: string) => void; onPast: () => void }) {
   return <>
     <header className="eng-intro"><span className="course-eyebrow">HUMAN FACTORS & ERGONOMICS LAB</span><h1>인간공학과실습</h1><p>강의 자료 1–13강을 시험 형식에 맞춰 정리했습니다.</p></header>
     <section className="ergo-exam" aria-label="시험 안내">{examInfo.map(([k, v]) => <div key={k}><span>{k}</span><p>{v}</p></div>)}</section>
@@ -51,6 +52,7 @@ function Guide({ go }: { go: (page: string) => void }) {
       <ol>{biosignalEssays.map(e => <li key={e.id}>{e.short}</li>)}</ol>
       <em>답안 흐름 · 체험 · 모범 답안 보기 →</em>
     </button>
+    <button type="button" className="ergo-inline-cta" onClick={onPast}>이전 시험 기출 예시 {pastQuestions.length}문제 (OX {pastQuestions.filter(q => q.kind === 'ox').length} · 서술형 {pastQuestions.filter(q => q.kind === 'written').length}) · 강의 자료 기준 답안으로 풀어 보기 →</button>
     <h2 className="ergo-subhead">강의별 개념 정리</h2>
     <div className="ergo-lesson-grid">{ergonomicsLessons.map(lesson => <button type="button" key={lesson.id} onClick={() => go(`lesson-${lesson.id}`)}>
       <span>{lesson.no} · {lesson.english}</span><strong>{lesson.title}</strong><p>{lesson.summary}</p>
@@ -127,7 +129,7 @@ export default function ErgonomicsCourse() {
         {route.page === 'quiz' ? <Suspense fallback={<p role="status">문제를 불러오고 있어요.</p>}><ErgonomicsPractice view={route.view} onNavigate={view => push({ ...route, page: 'quiz', view })} /></Suspense>
           : route.page === 'essay' ? <EssayView essayId={route.essay} onSelect={essay => push({ ...route, essay }, false)} onPractice={() => push({ ...route, page: 'quiz', view: 'written' })} />
           : lesson ? <LessonView lesson={lesson} index={lessonIndex} go={go} />
-          : <Guide go={go} />}
+          : <Guide go={go} onPast={() => push({ ...route, page: 'quiz', view: 'past' })} />}
       </div>
     </main>
   </div>

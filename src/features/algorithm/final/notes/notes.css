@@ -1,0 +1,118 @@
+/* 기말 시험지 노트: 시험지 + 빨간펜 채점 느낌 */
+.fn-page { --fn-paper: #f4f6fa; --fn-ink: #1c2431; --fn-sub: #5b6678; --fn-line: #d9dee8; --fn-red: #cf2e2e; --fn-hl: #ffe45c; --fn-ok: #1d7f48; --fn-blue: #2652c4; color: var(--fn-ink); }
+.fn-tabs { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: 6px; margin: 0 0 16px; padding: 10px 0; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--fn-line); }
+.fn-tabs button { flex: none; white-space: nowrap; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--fn-line); background: #fff; color: var(--fn-sub); font: 600 13px/1 inherit; cursor: pointer; }
+.fn-tabs button:hover { border-color: var(--fn-ink); color: var(--fn-ink); }
+.fn-tabs button[aria-pressed='true'] { background: var(--fn-ink); border-color: var(--fn-ink); color: #fff; }
+.fn-page { scroll-margin-top: 8px; }
+.fn-body > * { scroll-margin-top: 64px; }
+.fn-body { display: flex; flex-direction: column; gap: 14px; }
+.fn-head h3 { margin: 0 0 4px; font-size: 20px; }
+.fn-head p { margin: 0; color: var(--fn-sub); font-size: 14px; }
+.fn-block { padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid var(--fn-line); box-shadow: 0 1px 0 rgba(0,0,0,.03); }
+.fn-block h3, .fn-block h4 { margin: 0 0 10px; font-size: 15.5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fn-block h3 small { color: var(--fn-sub); font-weight: 600; }
+.fn-block ul { margin: 0; padding-left: 20px; line-height: 1.95; font-size: 14px; word-break: keep-all; }
+.fn-block p { font-size: 14px; line-height: 1.85; margin: 0 0 6px; }
+.fn-block code, .fn-lecture code, .fn-trap code, .fn-q code { padding: 1px 5px; border-radius: 4px; background: var(--fn-paper); font: 12.5px Consolas, 'D2Coding', monospace; }
+.fn-red { color: var(--fn-red); font-weight: 600; }
+.fn-two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.fn-stack { display: flex; flex-direction: column; gap: 10px; }
+.fn-formula { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--fn-paper); border-left: 3px solid var(--fn-blue); font: 12.5px/1.8 Consolas, 'D2Coding', monospace; white-space: pre-wrap; color: var(--fn-ink); }
+.fn-lecture, .fn-trap { padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.8; word-break: keep-all; }
+.fn-lecture { background: #fff; border: 1px dashed #9aa6bb; }
+.fn-lecture p { margin: 6px 0 0; }
+.fn-ans { color: var(--fn-red); font-weight: 600; }
+.fn-trap { background: #fff4f4; border: 1px solid #f2c4c4; }
+.fn-trap ul { margin: 6px 0 0; padding-left: 18px; }
+.fn-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--fn-ink); color: #fff; font-size: 11.5px; font-weight: 700; }
+.fn-tag.red, .fn-lv.red { background: var(--fn-red); color: #fff; }
+.fn-note { color: var(--fn-sub); font-size: 13px !important; }
+.fn-toggle, .fn-copy, .fn-link { font: 600 12.5px inherit; cursor: pointer; }
+.fn-toggle { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--fn-line); background: var(--fn-paper); color: var(--fn-ink); }
+.fn-link { padding: 0; border: 0; background: none; color: var(--fn-blue); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.fn-practice-block { border: 2px solid var(--fn-ink); }
+
+/* 코드 */
+.fn-code { position: relative; border-radius: 12px; border: 1px solid var(--fn-line); background: #fff; }
+.fn-code summary { padding: 12px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.fn-code pre { margin: 0; padding: 14px 16px; border-top: 1px solid var(--fn-line); background: #1e2633; color: #e6edf6; font: 12.5px/1.7 Consolas, 'D2Coding', monospace; overflow-x: auto; border-radius: 0 0 12px 12px; }
+.fn-copy { position: absolute; top: 8px; right: 10px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--fn-line); background: #fff; color: var(--fn-ink); }
+
+/* 표 · 체크리스트 */
+.fn-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; }
+.fn-table th, .fn-table td { padding: 8px 10px; border-bottom: 1px solid var(--fn-line); text-align: left; vertical-align: top; word-break: keep-all; }
+.fn-table thead th { background: var(--fn-paper); font-size: 12px; color: var(--fn-sub); }
+.fn-table tbody th { white-space: nowrap; }
+.fn-hl-cell { background: linear-gradient(transparent 55%, rgba(255,228,92,.55) 55%); }
+.fn-checks { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 16px; }
+.fn-checks label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.fn-checks input { margin-top: 6px; accent-color: var(--fn-red); }
+.fn-checks label:has(input:checked) { color: var(--fn-sub); text-decoration: line-through; text-decoration-color: var(--fn-red); }
+.fn-order { margin: 0; padding-left: 22px; line-height: 2; font-size: 14px; }
+
+/* 예시문제 */
+.fn-probs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.fn-q { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--fn-line); background: #fff; font-size: 13.5px; line-height: 1.75; word-break: keep-all; }
+.fn-q.trapq { border-color: #f2c4c4; background: #fffafa; }
+.fn-qhead { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.fn-lv { padding: 1px 8px; border-radius: 6px; background: var(--fn-paper); color: var(--fn-sub); font-size: 11.5px; font-weight: 700; }
+.fn-q p { margin: 0 0 6px; }
+.fn-qcode { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: var(--fn-paper); font: 12px/1.65 Consolas, 'D2Coding', monospace; white-space: pre; overflow-x: auto; }
+.fn-qcode code { padding: 0; background: none; }
+.fn-q summary { color: var(--fn-blue); font-weight: 600; cursor: pointer; font-size: 13px; }
+.fn-qans { margin-top: 6px; padding: 8px 10px; border-left: 3px solid var(--fn-red); background: #fff6f6; color: var(--fn-ink); font-family: Consolas, 'D2Coding', monospace, inherit; font-size: 13px; }
+.fn-qans small { font-family: inherit; color: var(--fn-sub); }
+
+/* 칸 입력 연습 (fill.tsx) */
+.fr-practice { display: flex; flex-direction: column; gap: 8px; }
+.fr-pbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-pbar button, .fr-prow button { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--fn-line, #d9dee8); background: #fff; font: 600 13px inherit; cursor: pointer; color: #1c2431; }
+.fr-pbar button.primary, .fr-prow button.primary { background: #1c2431; border-color: #1c2431; color: #fff; }
+.fr-pbar button[aria-pressed='true'] { background: #2652c4; border-color: #2652c4; color: #fff; }
+.fr-pbar button:disabled, .fr-prow button:disabled { opacity: .45; cursor: default; }
+.fr-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; }
+.fr-prow label { display: inline-flex; align-items: center; gap: 6px; }
+.fr-step-lbl { margin: 8px 0 0 !important; font-weight: 700; font-size: 13.5px !important; color: #1c2431; }
+.fr-fill-grid td.fr-fill-td { padding: 0; background: #fffdf3; border-color: #c9cfdb; }
+.fr-fill-grid td.fixed { background: #f4f6fa; color: #1c2431; }
+.fr-fill-grid td.fixed.dim, .fr-grid td.dim { color: #9aa3b2; }
+input.fr-fill { width: 44px; height: 32px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; text-align: center; font: 600 14px Consolas, 'D2Coding', monospace; color: #1c2431; }
+input.fr-fill.wide { width: 64px; }
+.fr-prow input.fr-fill { width: 72px; border: 1px solid #c9cfdb; background: #fffdf3; }
+input.fr-fill:focus { outline: 2px solid #2652c4; outline-offset: -2px; }
+.fr-fill-td.ok { background: #e3f5ea !important; border-color: #1d7f48 !important; }
+.fr-fill-td.ok input { color: #1d7f48; }
+.fr-fill-td.bad { background: #fde8e8 !important; border-color: #cf2e2e !important; }
+.fr-fill-td.bad input { color: #cf2e2e; text-decoration: line-through; }
+.fr-fill-td.hint { box-shadow: 0 0 0 3px #ffe45c; }
+.fr-pstat { margin: 4px 0 0 !important; padding: 9px 12px; border-radius: 10px; background: #f4f6fa; font-size: 13.5px !important; line-height: 1.75 !important; color: #1c2431; }
+.fr-pstat.good { background: #e3f5ea; color: #145c34; }
+.fr-pstat.bad { background: #fde8e8; color: #a12020; }
+.fr-pick-chk { display: inline-flex; align-items: center; gap: 4px; }
+.fr-two { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 14px; align-items: start; }
+.fr-two > svg { max-width: 100%; height: auto; }
+.fr-hs-grid td.pat { background: #e8eefc; border-color: #2652c4; color: #2652c4; font-weight: 700; }
+.fr-hs-grid td.blank { background: transparent; border-color: transparent; }
+.fr-hs-grid td.key { outline: 3px solid #f08c00; outline-offset: -1px; }
+.fr-br-row { display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; }
+.fr-br-wrap { display: inline-flex; align-items: center; }
+.fr-br-box { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 8px; font: 700 15px Consolas, monospace; border: 1px solid #c9cfdb; }
+.fr-br-box.g0 { background: #e8eefc; } .fr-br-box.g1 { background: #fff3c4; }
+.fr-br-gap { width: 24px; height: 38px; border: 0; background: none; cursor: pointer; font-size: 16px; color: #9aa3b2; border-radius: 6px; }
+.fr-br-gap:hover { background: #f4f6fa; color: #1c2431; }
+.fr-br-gap.cut { color: #cf2e2e; }
+.fr-verdict.no { display: inline-flex; padding: 2px 10px; background: #fde8e8; color: #a12020; border-radius: 8px; }
+.fr-mini .fr-verdict { display: inline-flex; padding: 2px 10px; }
+
+@media (max-width: 760px) {
+  .fn-page table.fr-grid { min-width: 0; }
+  .fn-page .fr-grid th, .fn-page .fr-grid td { padding: 3px 4px; }
+  .fn-page table.fn-table { min-width: 560px; }
+  .fn-page .fn-table th, .fn-page .fn-table td { padding: 7px 8px; }
+  .fn-two, .fr-two { grid-template-columns: minmax(0, 1fr); }
+  .fn-block { padding: 14px; }
+  .fn-tabs { gap: 4px; }
+  .fn-tabs button { padding: 6px 10px; font-size: 12px; }
+  input.fr-fill { width: 36px; height: 28px; font-size: 13px; }
+}

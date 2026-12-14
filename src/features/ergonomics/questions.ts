@@ -1,6 +1,7 @@
 import type { ReviewQuestion, ReviewSource } from '../../shared/quiz/mistakeStorage'
 import { biosignalEssays } from './biosignalEssays'
 import { pastKey, pastQuestions } from './pastExam'
+import { mockExamSets } from './mockExams'
 
 // 강의 자료의 개념으로 만든 학습용 예상 문제이며 실제 기출문제가 아닙니다.
 export const ergonomicsKinds = { ox: 'OX', choice: '객관식', written: '서술형' }
@@ -137,6 +138,7 @@ export const writtenQuestions = withIds('written', [
 
 export const ergonomicsReviewSources: ReviewSource[] = [
   { key: pastKey, label: '기출 예시', course: 'ergonomics', format: 'exam', questions: pastQuestions },
+  ...mockExamSets.map(m => ({ key: m.key, label: m.title, course: 'ergonomics' as const, format: 'exam' as const, questions: [...m.questions] })),
   { key: oxKey, label: 'OX', course: 'ergonomics', format: 'exam', questions: oxQuestions },
   { key: choiceKey, label: '객관식', course: 'ergonomics', format: 'exam', questions: choiceQuestions },
   { key: writtenKey, label: '서술형', course: 'ergonomics', format: 'exam', questions: writtenQuestions },

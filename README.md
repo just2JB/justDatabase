@@ -63,7 +63,7 @@ src/
 - 알고리즘도 데이터베이스와 같은 왼쪽 목차·상단 검색·본문 구성. 주제 주소는 `?course=algorithm&topic=foundations`, Python 실습은 `?course=algorithm&topic=practice`입니다.
 - 알고리즘 목차는 `src/features/algorithm/components/AlgorithmSidebar.tsx`, 검색은 `AlgorithmSearch.tsx`, 화면 전환은 `pages/AlgorithmPage.tsx`에서 관리합니다. 모바일은 플로팅 목차를 사용합니다.
 
-- 인간공학과실습(`?course=ergonomics`): 1–13강 강의 자료 기준 개념 정리(`lesson=1`…`13`), 생체신호 서술형 5문항(`page=essay`, 답안 흐름·키워드·체험·모범 답안), 문제 풀기(`page=quiz`, 기출 예시(`view=past`)·OX·객관식·서술형·오답). 내용은 `src/features/ergonomics/`의 `lessons.ts`, `biosignalEssays.ts`, `questions.ts`, 기출 예시는 `pastExam.ts`, 체험은 `BiosignalLab.tsx`에서 관리합니다.
+- 인간공학과실습(`?course=ergonomics`): 1–13강 강의 자료 기준 개념 정리(`lesson=1`…`13`), 생체신호 서술형 5문항(`page=essay`, 답안 흐름·키워드·체험·모범 답안), 문제 풀기(`page=quiz`, 기출 예시(`view=past`)·기출 변형 1·2회(`view=mock1`·`mock2`)·OX·객관식·서술형·오답). 내용은 `src/features/ergonomics/`의 `lessons.ts`, `biosignalEssays.ts`, `questions.ts`, 기출 예시는 `pastExam.ts`, 변형 문제는 `mockExams.ts`, 체험은 `BiosignalLab.tsx`, 강의별 시각화는 `ErgoVisuals.tsx`(목록·배치는 `visualMeta.ts`), 상단 개념 검색은 `ErgonomicsSearch.tsx`에서 관리합니다.
 
 - Vite + React + TypeScript
 - 학습 홈(`/`)에서 데이터베이스(`?course=database`)와 컴퓨터 알고리즘(`?course=algorithm`) 선택

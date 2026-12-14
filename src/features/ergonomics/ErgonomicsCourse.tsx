@@ -6,6 +6,9 @@ import ErgonomicsSidebar from './ErgonomicsSidebar'
 import BiosignalLab from './BiosignalLab'
 import type { ErgonomicsView } from './ErgonomicsPractice'
 import { pastQuestions } from './pastExam'
+import ErgoVisual from './ErgoVisuals'
+import ErgonomicsSearch, { type SearchTarget } from './ErgonomicsSearch'
+import { lessonVisuals } from './visualMeta'
 import '../engineering/engineering.css'
 import './ergonomics.css'
 
@@ -20,7 +23,7 @@ function readRoute(): Route {
   return {
     page: known ? `lesson-${lesson}` : page === 'essay' || page === 'quiz' ? page : 'guide',
     essay: biosignalEssays.some(item => item.id === essay) ? essay! : biosignalEssays[0]!.id,
-    view: view === 'past' || view === 'ox' || view === 'choice' || view === 'wrong' ? view : 'written',
+    view: view === 'past' || view === 'mock1' || view === 'mock2' || view === 'ox' || view === 'choice' || view === 'wrong' ? view : 'written',
   }
 }
 
@@ -71,6 +74,7 @@ function LessonView({ lesson, index, go }: { lesson: ErgonomicsLesson; index: nu
     {lesson.sections.map((section, i) => <section key={section.title} id={`ergo-section-${i}`} className="ergo-section">
       <h3><span>{String(i + 1).padStart(2, '0')}</span>{section.title}</h3>
       {section.points.length ? <ul>{section.points.map(point => <li key={point}>{point}</li>)}</ul> : null}
+      {(lessonVisuals[lesson.id]?.[section.title] ?? []).map(id => <ErgoVisual key={id} id={id} />)}
       {section.table ? <div className="ergo-table-wrap"><table className="ergo-table"><thead><tr>{section.table.head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{section.table.rows.map(row => <tr key={row.join()}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}</tbody></table></div> : null}
     </section>)}
     <div className="eng-takeaway"><strong>시험 전에 기억할 것</strong><ul>{lesson.takeaways.map(t => <li key={t}>{t}</li>)}</ul></div>
@@ -105,6 +109,7 @@ function EssayView({ essayId, onSelect, onPractice }: { essayId: string; onSelec
 export default function ErgonomicsCourse() {
   const [route, setRoute] = useState(readRoute)
   const [scrollKey, setScrollKey] = useState(0)
+  const [anchor, setAnchor] = useState<{ id: string; n: number } | null>(null)
   useEffect(() => {
     const restore = () => setRoute(readRoute())
     window.addEventListener('popstate', restore)
@@ -119,12 +124,27 @@ export default function ErgonomicsCourse() {
     const url = routeUrl(next)
     if (url.href !== location.href) history.pushState(null, '', url)
     setRoute(next)
+    setAnchor(null)
     if (scroll) setScrollKey(k => k + 1)
   }
   const go = (page: string) => push({ ...route, page })
+  useEffect(() => {
+    if (!anchor) return
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(anchor.id)
+      if (!el) return
+      el.scrollIntoView({ block: 'start', behavior: 'instant' })
+      el.classList.remove('ergo-search-hit'); void el.offsetWidth; el.classList.add('ergo-search-hit')
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [anchor, route])
+  function search(target: SearchTarget) {
+    push({ ...route, page: target.page, essay: target.essay ?? route.essay, view: (target.view as ErgonomicsView | undefined) ?? route.view })
+    setAnchor(target.anchor ? { id: target.anchor, n: Date.now() } : null)
+  }
   return <div className="app-shell engineering-study-shell ergonomics-shell"><a className="skip-link" href="#main">본문으로 이동</a>
     <ErgonomicsSidebar page={route.page} onNavigate={go} />
-    <main id="main"><header className="topbar"><span>인간공학 <span className="slash">/</span> {label}</span></header>
+    <main id="main"><header className="topbar"><span>인간공학 <span className="slash">/</span> {label}</span><ErgonomicsSearch onSelect={search} /></header>
       <div className="document eng-main page-enter">
         {route.page === 'quiz' ? <Suspense fallback={<p role="status">문제를 불러오고 있어요.</p>}><ErgonomicsPractice view={route.view} onNavigate={view => push({ ...route, page: 'quiz', view })} /></Suspense>
           : route.page === 'essay' ? <EssayView essayId={route.essay} onSelect={essay => push({ ...route, essay }, false)} onPractice={() => push({ ...route, page: 'quiz', view: 'written' })} />

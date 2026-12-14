@@ -4,11 +4,13 @@ import { ergonomicsLessons } from './lessons'
 import { pastQuestions } from './pastExam'
 import { mockExamSets } from './mockExams'
 import { lessonVisuals, visualMeta, type VisualId } from './visualMeta'
+import { mustGroups } from './mustKnowData'
 
 export type SearchTarget = { page: string; essay?: string; view?: string; anchor?: string }
 type Entry = { title: string; crumb: string; text: string; target: SearchTarget }
 
 const entries: Entry[] = [
+  ...mustGroups.flatMap(group => group.items.map(item => ({ title: item.q, crumb: `무조건 외울 것 · ${group.title}`, text: item.a, target: { page: 'must', anchor: `ergo-must-${item.id}` } }))),
   ...ergonomicsLessons.flatMap(lesson => [
     { title: `${lesson.no} ${lesson.title}`, crumb: '강의 요약', text: `${lesson.english} ${lesson.summary} ${lesson.takeaways.join(' ')}`, target: { page: `lesson-${lesson.id}` } },
     ...lesson.sections.map((section, i) => ({ title: section.title, crumb: `${lesson.no} ${lesson.title}`, text: [...section.points, ...(section.table?.rows.flat() ?? [])].join(' '), target: { page: `lesson-${lesson.id}`, anchor: `ergo-section-${i}` } })),
@@ -48,7 +50,7 @@ export default function ErgonomicsSearch({ onSelect }: { onSelect: (target: Sear
     return entries.map(entry => {
       const title = norm(entry.title), body = norm(`${entry.crumb} ${entry.text}`)
       if (!keys.every(k => title.includes(k) || body.includes(k))) return null
-      return { entry, score: keys.filter(k => title.includes(k)).length * 10 + (entry.target.anchor?.startsWith('ergo-visual') ? 3 : 0) + (entry.target.page.startsWith('lesson') ? 2 : 0) }
+      return { entry, score: keys.filter(k => title.includes(k)).length * 10 + (entry.target.anchor?.startsWith('ergo-visual') ? 3 : 0) + (entry.target.page.startsWith('lesson') ? 2 : 0) + (entry.target.page === 'must' ? 6 : 0) }
     }).filter((r): r is { entry: Entry; score: number } => r !== null).sort((a, b) => b.score - a.score).slice(0, 40).map(r => r.entry)
   }, [query])
   function go(entry: Entry) { onSelect(entry.target); setOpen(false) }

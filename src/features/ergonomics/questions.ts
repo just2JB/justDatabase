@@ -2,6 +2,7 @@ import type { ReviewQuestion, ReviewSource } from '../../shared/quiz/mistakeStor
 import { biosignalEssays } from './biosignalEssays'
 import { pastKey, pastQuestions } from './pastExam'
 import { mockExamSets } from './mockExams'
+import { bankKey, bankQuestions } from './choiceBank'
 
 // 강의 자료의 개념으로 만든 학습용 예상 문제이며 실제 기출문제가 아닙니다.
 export const ergonomicsKinds = { ox: 'OX', choice: '객관식', written: '서술형' }
@@ -142,4 +143,5 @@ export const ergonomicsReviewSources: ReviewSource[] = [
   { key: oxKey, label: 'OX', course: 'ergonomics', format: 'exam', questions: oxQuestions },
   { key: choiceKey, label: '객관식', course: 'ergonomics', format: 'exam', questions: choiceQuestions },
   { key: writtenKey, label: '서술형', course: 'ergonomics', format: 'exam', questions: writtenQuestions },
+  { key: bankKey, label: '객관식 200', course: 'ergonomics', format: 'exam', questions: bankQuestions },
 ]

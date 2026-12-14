@@ -25,7 +25,7 @@ function readRoute(): Route {
   return {
     page: known ? `lesson-${lesson}` : page === 'essay' || page === 'quiz' || page === 'must' ? page : 'guide',
     essay: biosignalEssays.some(item => item.id === essay) ? essay! : biosignalEssays[0]!.id,
-    view: view === 'past' || view === 'mock1' || view === 'mock2' || view === 'ox' || view === 'choice' || view === 'wrong' ? view : 'written',
+    view: view === 'past' || view === 'mock1' || view === 'mock2' || view === 'ox' || view === 'choice' || view === 'bank' || view === 'wrong' ? view : 'written',
   }
 }
 

@@ -197,6 +197,8 @@ const pics: Record<string, () => ReactNode> = {
   </>,
 }
 
+export const hasPic = (id: string) => id in pics
+
 /** 알고리즘 그림. 없는 id면 아무것도 그리지 않는다 */
 export function AlgoPic({ id, label }: { id: string; label: string }) {
   const draw = pics[id]

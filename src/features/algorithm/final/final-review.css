@@ -374,3 +374,25 @@ button.fr-hs-cell:hover:not(:disabled) { border-color: #2563eb; background: #eff
 .fr-ab-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; align-items: center; }
 .fr-ab-pic { max-width: 440px; padding: 6px; border: 1px solid #fde68a; border-radius: 8px; background: #fff; }
 .fr-ab-top .fr-ab-flow { flex-direction: column; } .fr-ab-top .fr-ab-flow .arrow { transform: rotate(90deg); }
+
+/* 9~14주차 과제 시각화 (DrillsHw) */
+.fr-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fr-note { margin: 0; font-size: 13px; color: #475569; font-variant-numeric: tabular-nums; }
+.fr-maze { border-collapse: collapse; margin: 4px 0; }
+.fr-maze th { padding: 0 4px; font-size: 11px; font-weight: 500; color: #94a3b8; }
+.fr-maze td { padding: 0; }
+.fr-maze button { display: block; width: 30px; height: 30px; padding: 0; border: 1px solid #e2e8f0; background: #fff; font-size: 11px; font-weight: 700; color: #1f2d3d; cursor: pointer; }
+.fr-maze button:disabled { cursor: default; }
+.fr-maze .wall button { background: #334155; border-color: #334155; }
+.fr-maze .path button { background: #fde68a; border-color: #f59e0b; }
+.fr-maze .cur button { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+.fr-maze .exit button { background: #bbf7d0; border-color: #16a34a; color: #166534; }
+.fr-maze .bad button { background: #fca5a5; border-color: #ef4444; }
+.fr-buckets { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.fr-buckets button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 92px; padding: 4px 2px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f8fafc; cursor: pointer; font-variant-numeric: tabular-nums; }
+.fr-buckets button:hover:not(:disabled) { border-color: #2563eb; }
+.fr-buckets button.bad { background: #fee2e2; border-color: #ef4444; }
+.fr-buckets small { font-size: 11px; color: #64748b; font-weight: 700; }
+.fr-buckets span { width: 100%; padding: 1px 0; border-radius: 4px; background: #dbeafe; font-size: 12px; font-weight: 700; color: #1e3a8a; text-align: center; }
+.fr-bnb-log { margin: 0; padding-left: 22px; font-size: 12.5px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.fr-bnb-log .go { color: #166534; } .fr-bnb-log .cut { color: #b91c1c; } .fr-bnb-log .over { color: #94a3b8; text-decoration: line-through; }

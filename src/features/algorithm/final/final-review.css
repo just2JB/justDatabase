@@ -367,3 +367,10 @@ button.fr-hs-cell:hover:not(:disabled) { border-color: #2563eb; background: #eff
 .fr-ab-body p { margin: 0; line-height: 1.65; }
 .fr-ab .time { font-weight: 700; }
 @media (max-width: 480px) { .fr-ab-flow { flex-direction: column; } .fr-ab-flow .arrow { transform: rotate(90deg); } }
+
+/* 알고리즘 그림 */
+.fr-pic { display: block; width: 100%; height: auto; }
+.fr-ov-pic { display: block; padding: 4px; border: 1px solid #eef2f7; border-radius: 8px; background: #fff; }
+.fr-ab-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; align-items: center; }
+.fr-ab-pic { max-width: 440px; padding: 6px; border: 1px solid #fde68a; border-radius: 8px; background: #fff; }
+.fr-ab-top .fr-ab-flow { flex-direction: column; } .fr-ab-top .fr-ab-flow .arrow { transform: rotate(90deg); }

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { AlgoPic } from './AlgoPics'
 
 /* 시각화 문제의 각 알고리즘이 ‘무슨 문제를 푸는지’ 한 장에 모은 정리.
  * 문제를 풀기 전에 입력 → 출력 예시, 동작 순서, 시간 복잡도, 함정을 먼저 본다. 예시 값은 과제 코드 규칙대로 손으로 계산했다. */
@@ -95,7 +96,7 @@ export function AlgoAbout({ id }: { id: string }) {
   if (!a) return null
   return <details className="fr-ab" open><summary>이 알고리즘은 뭐 하는 거? · <b>{a.name}</b><span className="kind">{a.kind}</span></summary>
     <p className="does">{a.does}</p>
-    <Flow a={a} />
+    <div className="fr-ab-top"><div className="fr-ab-pic"><AlgoPic id={id} label={a.name} /></div><Flow a={a} /></div>
     <div className="fr-ab-body"><div><h4>어떻게</h4><ol>{a.how.map((h, i) => <li key={i}>{h}</li>)}</ol></div>
       <div><h4>시간</h4><p className="time">{a.time}</p>{a.trap && <><h4>헷갈리는 점</h4><p>{a.trap}</p></>}</div></div>
   </details>
@@ -114,6 +115,7 @@ export function AlgoOverview({ groups, onPick }: { groups: { id: string; title: 
         return <button key={d.id} type="button" className="fr-ov-card" onClick={() => onPick(g.id, d.id)}>
           <span className="head"><b>{a.name}</b><span className="kind">{a.kind}</span></span>
           <span className="does">{a.does}</span>
+          <span className="fr-ov-pic"><AlgoPic id={d.id} label={a.name} /></span>
           <Flow a={a} />
           <span className="foot"><span>시간 {a.time}</span><span className="go">문제 풀기 →</span></span>
         </button> })}</div></section>)}

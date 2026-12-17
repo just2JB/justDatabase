@@ -602,5 +602,207 @@ export const finalExamSets: AlgorithmMockSet[] = [
         "correct": 3
       }
     ]
+  },
+  {
+    "view": "final4",
+    "title": "기말 모의고사 4회 · 9~14주차 과제 코드",
+    "short": "4회 과제",
+    "guide": "1~3회에 없던 과제: 최근접 쌍·기수 정렬·알파벳 카운팅·Prim·Kruskal·Dijkstra 코드 그대로·미로·칠하기",
+    "storageKey": "justStudy.algorithm.final4.v1",
+    "questions": [
+      {
+        "id": "algo-final4-1",
+        "kind": "code",
+        "unit": "5장 트리·분할 정복",
+        "prompt": "9주차 과제 1·2의 트리(A~J)다. 다음 코드의 실행 결과(4줄)를 쓰시오.",
+        "answer": "A B D H I E J C F G\nH D I B J E A F C G\nH I D J E B F G C A\n높이 = 4",
+        "explanation": "E는 왼쪽 자식 J만 있습니다. 중위에서 J가 E보다 먼저, 후위에서 J E 순서. 가장 긴 경로 A→B→D→H(또는 I, J)가 4층이라 높이 4. 재귀는 None에서 0을 돌려주며 끝납니다.\nA B D H I E J C F G\nH D I B J E A F C G\nH I D J E B F G C A\n높이 = 4",
+        "code": "class TNode:\n    def __init__(self, data, left=None, right=None):\n        self.data = data\n        self.left = left\n        self.right = right\n\ndef preorder(n):\n    if n is not None:\n        print(n.data, end=' ')\n        preorder(n.left)\n        preorder(n.right)\n\ndef inorder(n):\n    if n is not None:\n        inorder(n.left)\n        print(n.data, end=' ')\n        inorder(n.right)\n\ndef postorder(n):\n    if n is not None:\n        postorder(n.left)\n        postorder(n.right)\n        print(n.data, end=' ')\ndef calc_height(root):\n    if root is None:\n        return 0\n    hLeft = calc_height(root.left)\n    hRight = calc_height(root.right)\n    return max(hLeft, hRight) + 1\n\nroot = TNode('A', TNode('B', TNode('D', TNode('H'), TNode('I')), TNode('E', TNode('J'))),\n               TNode('C', TNode('F'), TNode('G')))\npreorder(root); print()\ninorder(root); print()\npostorder(root); print()\nprint(\"높이 =\", calc_height(root))",
+        "accepted": [
+          "A B D H I E J C F G\nH D I B J E A F C G\nH I D J E B F G C A\n높이 = 4"
+        ]
+      },
+      {
+        "id": "algo-final4-2",
+        "kind": "code",
+        "unit": "5장 트리·분할 정복",
+        "prompt": "9주차 과제 3·4의 최근접 쌍 분할 정복 코드다. 출력(2줄)을 쓰시오.",
+        "answer": "dl = 1.414 dr = 20.0 strip = [(12, 30), (12, 10)]\n1.414",
+        "explanation": "x로 정렬: (2,3) (3,4) (5,1) | (12,30) (12,10) (40,50). 점 6개 → 왼쪽 3개·오른쪽 3개는 억지 기법. 왼쪽 최소 = (2,3)-(3,4) = √2 ≈ 1.414, 오른쪽 최소 = (12,30)-(12,10) = 20. d = 1.414. 가운데 x = 12에서 d 안쪽(|x−12| < 1.414) 점만 strip에 넣고 y순으로 비교하는데, y 차이 20 ≥ d라 거리 계산 없이 끝납니다.\ndl = 1.414 dr = 20.0 strip = [(12, 30), (12, 10)]\n1.414",
+        "code": "import math\n\ndef distance(p1, p2):\n    return math.sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2)\n\ndef closest_pair(P):                      # 억지 기법 (점이 적을 때)\n    n = len(P)\n    mindist = float(\"inf\")\n    for i in range(n - 1):\n        for j in range(i + 1, n):\n            mindist = min(mindist, distance(P[i], P[j]))\n    return mindist\n\ndef strip_closest(P, d):\n    d_min = d\n    P.sort(key=lambda p: p[1])            # y좌표 순으로 정렬\n    for i in range(len(P)):\n        j = i + 1\n        while j < len(P) and (P[j][1] - P[i][1]) < d_min:\n            d_min = min(d_min, distance(P[i], P[j]))\n            j += 1\n    return d_min\n\ndef closest_pair_dist(P, n):\n    if n <= 3:\n        return closest_pair(P)\n    mid = n // 2\n    mid_x = P[mid][0]\n    dl = closest_pair_dist(P[:mid], mid)\n    dr = closest_pair_dist(P[mid:], n - mid)\n    d = min(dl, dr)\n    Pm = [p for p in P if abs(p[0] - mid_x) < d]\n    print(\"dl =\", round(dl, 3), \"dr =\", round(dr, 3), \"strip =\", Pm)\n    return strip_closest(Pm, d)\n\nP = [(2, 3), (12, 30), (40, 50), (5, 1), (12, 10), (3, 4)]\nP.sort(key=lambda p: p[0])            # x좌표 순 정렬\nprint(round(closest_pair_dist(P, len(P)), 3))",
+        "accepted": [
+          "dl = 1.414 dr = 20.0 strip = [(12, 30), (12, 10)]\n1.414"
+        ]
+      },
+      {
+        "id": "algo-final4-3",
+        "kind": "code",
+        "unit": "6장 시간-공간",
+        "prompt": "10주차 과제 1의 기수 정렬이다. 출력(3줄)을 쓰시오.",
+        "answer": "step 1 [720, 355, 436, 457, 657, 329, 839]\nstep 2 [720, 329, 436, 839, 355, 457, 657]\nstep 3 [329, 355, 436, 457, 657, 720, 839]",
+        "explanation": "step 1은 일의 자리(0,5,6,7,7,9,9), step 2는 십의 자리, step 3은 백의 자리 기준. 같은 버킷 안에서는 먼저 들어간 순서(FIFO)를 지키므로 앞 자리 정렬 결과가 유지됩니다.\nstep 1 [720, 355, 436, 457, 657, 329, 839]\nstep 2 [720, 329, 436, 839, 355, 457, 657]\nstep 3 [329, 355, 436, 457, 657, 720, 839]",
+        "code": "BUCKETS = 10                   # 버킷(큐)의 개수 (십진수)\nDIGITS = 3                     # 정렬할 숫자의 자릿수\n\ndef radix_sort(A):\n    queues = [[] for _ in range(BUCKETS)]\n    factor = 1                 # 현재 자리의 단위 (1, 10, 100)\n    for d in range(DIGITS):    # 낮은 자리부터\n        for x in A:\n            queues[(x // factor) % BUCKETS].append(x)\n        i = 0\n        for b in range(BUCKETS):          # 버킷 0~9를 순서대로 꺼냄\n            while queues[b]:\n                A[i] = queues[b].pop(0)   # 먼저 들어간 것부터 (FIFO)\n                i += 1\n        factor *= BUCKETS\n        print(\"step\", d + 1, A)\n\ndata = [329, 457, 657, 839, 436, 720, 355]\nradix_sort(data)",
+        "accepted": [
+          "step 1 [720, 355, 436, 457, 657, 329, 839]\nstep 2 [720, 329, 436, 839, 355, 457, 657]\nstep 3 [329, 355, 436, 457, 657, 720, 839]"
+        ]
+      },
+      {
+        "id": "algo-final4-4",
+        "kind": "code",
+        "unit": "6장 시간-공간",
+        "prompt": "10주차 과제 4(카운팅 정렬 응용)를 이렇게 풀었다. 출력(2줄)을 쓰시오.",
+        "answer": "[0, 11, 4, 51, 48, 7, 28]\n['a', 'c', 'D', 'F', 'o', 'y', 'Z']",
+        "explanation": "키 = (알파벳 번호)×2 + (대문자면 1). a=0, c=4, D=3×2+1=7, F=5×2+1=11, o=14×2=28, y=24×2=48, Z=25×2+1=51. 키가 작은 순서가 곧 출력 순서입니다.\n[0, 11, 4, 51, 48, 7, 28]\n['a', 'c', 'D', 'F', 'o', 'y', 'Z']",
+        "code": "def key(ch):\n    # 알파벳 순서가 먼저, 같은 글자면 소문자 → 대문자  (키 범위 k = 52)\n    return (ord(ch.lower()) - ord('a')) * 2 + (1 if ch.isupper() else 0)\n\ndef counting_sort_alpha(A):\n    k = 52\n    output = [None] * len(A)\n    count = [0] * k\n    for ch in A:                          # ① 빈도\n        count[key(ch)] += 1\n    for i in range(1, k):                 # ② 누적합\n        count[i] += count[i - 1]\n    for i in range(len(A) - 1, -1, -1):   # ③ 뒤에서부터 배치\n        count[key(A[i])] -= 1\n        output[count[key(A[i])]] = A[i]\n    return output\n\ndata = ['a', 'F', 'c', 'Z', 'y', 'D', 'o']\nprint([key(c) for c in data])\nprint(counting_sort_alpha(data))",
+        "accepted": [
+          "[0, 11, 4, 51, 48, 7, 28]\n['a', 'c', 'D', 'F', 'o', 'y', 'Z']"
+        ]
+      },
+      {
+        "id": "algo-final4-5",
+        "kind": "code",
+        "unit": "7장 동적 계획법",
+        "prompt": "12주차 과제 1(아파트 칠하기)·2(막대 만들기)다. 출력은?",
+        "answer": "55 169",
+        "explanation": "칠하기 f(n) = f(n−1) + f(n−2): 2, 3, 5, 8, 13, 21, 34, 55. 막대 f(n) = 2f(n−1) + f(n−2): 2, 5, 12, 29, 70, 169. 마지막이 1cm(파랑·노랑 2가지)면 f(n−1), 2cm(빨강)면 f(n−2).\n55 169",
+        "code": "def paint_dp(n):           # 파랑은 연속 불가, 노랑은 연속 가능\n    f = [0] * (n + 1)\n    f[1] = 2\n    if n >= 2:\n        f[2] = 3\n    for i in range(3, n + 1):\n        f[i] = f[i - 1] + f[i - 2]\n    return f\n\ndef stick_dp(n):           # 파랑 1cm, 노랑 1cm, 빨강 2cm\n    f = [0] * (n + 1)\n    f[1] = 2\n    if n >= 2:\n        f[2] = 5\n    for i in range(3, n + 1):\n        f[i] = 2 * f[i - 1] + f[i - 2]\n    return f\n\nprint(paint_dp(8)[8], stick_dp(6)[6])",
+        "accepted": [
+          "55 169"
+        ]
+      },
+      {
+        "id": "algo-final4-6",
+        "kind": "code",
+        "unit": "8장 탐욕적 기법",
+        "prompt": "13주차 과제 Prim 코드 그대로다. 실행 결과(14줄)를 쓰시오.",
+        "answer": "A : [0, 9999, 9999, 9999, 9999, 9999, 9999]\nF : [0, 29, 9999, 9999, 9999, 10, 9999]\nE : [0, 29, 9999, 9999, 27, 10, 9999]\nD : [0, 29, 9999, 22, 27, 10, 25]\nC : [0, 29, 12, 22, 27, 10, 18]\nB : [0, 16, 12, 22, 27, 10, 18]\nG : [0, 16, 12, 22, 27, 10, 15]\n간선: C B 16\n간선: D C 12\n간선: E D 22\n간선: F E 27\n간선: A F 10\n간선: B G 15\nMST 총 비용 = 102",
+        "explanation": "dist[0] = 0이라 첫 선택은 A. print는 u를 고른 직후·갱신 전에 찍힙니다. dist는 트리에 붙이는 간선 하나의 가중치라 B 29→16, G 25→18→15처럼 줄어듭니다. 간선은 선택 순서가 아니라 정점 번호(B~G) 순서로 출력됩니다.\nA : [0, 9999, 9999, 9999, 9999, 9999, 9999]\nF : [0, 29, 9999, 9999, 9999, 10, 9999]\nE : [0, 29, 9999, 9999, 27, 10, 9999]\nD : [0, 29, 9999, 22, 27, 10, 25]\nC : [0, 29, 12, 22, 27, 10, 18]\nB : [0, 16, 12, 22, 27, 10, 18]\nG : [0, 16, 12, 22, 27, 10, 15]\n간선: C B 16\n간선: D C 12\n간선: E D 22\n간선: F E 27\n간선: A F 10\n간선: B G 15\nMST 총 비용 = 102",
+        "code": "INF = 9999\n\ndef getMinVertex(dist, selected):\n    minv = -1\n    mindist = INF\n    for v in range(len(dist)):\n        if not selected[v] and dist[v] < mindist:\n            mindist = dist[v]\n            minv = v\n    return minv\n\nvertex = ['A','B','C','D','E','F','G']\nweight = [[None, 29,None,None,None, 10,None],\n          [  29,None, 16,None,None,None, 15],\n          [None, 16,None, 12,None,None,None],\n          [None,None, 12,None, 22,None, 18],\n          [None,None,None, 22,None, 27, 25],\n          [  10,None,None,None, 27,None,None],\n          [None, 15,None, 18, 25,None,None]]\n\ndef MSTPrim(vertex, adj):\n    vsize = len(vertex)\n    dist = [INF] * vsize\n    dist[0] = 0                  # 시작 정점 A\n    selected = [False] * vsize\n    total = 0\n    parent = [-1] * vsize\n    for i in range(vsize):\n        u = getMinVertex(dist, selected)\n        selected[u] = True\n        total += dist[u]\n        print(vertex[u], ':', dist)\n        for v in range(vsize):\n            if not selected[v] and adj[u][v] is not None:\n                if adj[u][v] < dist[v]:\n                    dist[v] = adj[u][v]\n                    parent[v] = u\n    for v in range(vsize):\n        p = parent[v]\n        if p != -1:\n            print('간선:', vertex[p], vertex[v], adj[p][v])\n    print('MST 총 비용 =', total)\n\nMSTPrim(vertex, weight)",
+        "accepted": [
+          "A : [0, 9999, 9999, 9999, 9999, 9999, 9999]\nF : [0, 29, 9999, 9999, 9999, 10, 9999]\nE : [0, 29, 9999, 9999, 27, 10, 9999]\nD : [0, 29, 9999, 22, 27, 10, 25]\nC : [0, 29, 12, 22, 27, 10, 18]\nB : [0, 16, 12, 22, 27, 10, 18]\nG : [0, 16, 12, 22, 27, 10, 15]\n간선: C B 16\n간선: D C 12\n간선: E D 22\n간선: F E 27\n간선: A F 10\n간선: B G 15\nMST 총 비용 = 102"
+        ]
+      },
+      {
+        "id": "algo-final4-7",
+        "kind": "code",
+        "unit": "8장 탐욕적 기법",
+        "prompt": "13주차 과제 Kruskal 코드 그대로다. 실행 결과(10줄)를 쓰시오.",
+        "answer": "3 4 [0, 1, 2, 3, 3, 5, 6, 7]\n4 7 [0, 1, 2, 3, 3, 5, 6, 3]\n4 6 [0, 1, 2, 3, 3, 5, 3, 3]\n6 7 [0, 1, 2, 3, 3, 5, 3, 3]\n1 2 [0, 1, 1, 3, 3, 5, 3, 3]\n2 6 [0, 1, 1, 1, 3, 5, 3, 3]\n2 3 [0, 1, 1, 1, 3, 5, 3, 3]\n5 6 [0, 1, 1, 1, 3, 1, 1, 3]\n1 5 [0, 1, 1, 1, 3, 1, 1, 3]\nMST 총 비용 = 159",
+        "explanation": "비용 순: 7(3-4) 13(4-7) 23(4-6) 25(6-7)✗ 29(1-2) 34(2-6) 35(2-3)✗ 53(5-6) 75(1-5)✗. union은 번호가 작은 대표를 부모로, find는 경로 압축으로 parent를 바로 루트로 바꿉니다. 사이클이어도 parent는 출력됩니다.\n3 4 [0, 1, 2, 3, 3, 5, 6, 7]\n4 7 [0, 1, 2, 3, 3, 5, 6, 3]\n4 6 [0, 1, 2, 3, 3, 5, 3, 3]\n6 7 [0, 1, 2, 3, 3, 5, 3, 3]\n1 2 [0, 1, 1, 3, 3, 5, 3, 3]\n2 6 [0, 1, 1, 1, 3, 5, 3, 3]\n2 3 [0, 1, 1, 1, 3, 5, 3, 3]\n5 6 [0, 1, 1, 1, 3, 1, 1, 3]\n1 5 [0, 1, 1, 1, 3, 1, 1, 3]\nMST 총 비용 = 159",
+        "code": "def find(x):\n    if parent[x] != x: parent[x] = find(parent[x])\n    return parent[x]\n\ndef union(a, b):\n    a, b = find(a), find(b)\n    if a < b: parent[b] = a\n    else: parent[a] = b\n\nn = 7                                  # 정점 1 ~ 7\nedges = [(29,1,2), (75,1,5), (35,2,3), (34,2,6), (7,3,4),\n         (23,4,6), (13,4,7), (53,5,6), (25,6,7)]  # (비용, a, b)\nparent = list(range(n + 1))\nedges.sort()                           # 비용 오름차순\nresult = 0\nfor cost, a, b in edges:\n    if find(a) != find(b):\n        union(a, b); result += cost\n    print(a, b, parent)\nprint('MST 총 비용 =', result)",
+        "accepted": [
+          "3 4 [0, 1, 2, 3, 3, 5, 6, 7]\n4 7 [0, 1, 2, 3, 3, 5, 6, 3]\n4 6 [0, 1, 2, 3, 3, 5, 3, 3]\n6 7 [0, 1, 2, 3, 3, 5, 3, 3]\n1 2 [0, 1, 1, 3, 3, 5, 3, 3]\n2 6 [0, 1, 1, 1, 3, 5, 3, 3]\n2 3 [0, 1, 1, 1, 3, 5, 3, 3]\n5 6 [0, 1, 1, 1, 3, 1, 1, 3]\n1 5 [0, 1, 1, 1, 3, 1, 1, 3]\nMST 총 비용 = 159"
+        ]
+      },
+      {
+        "id": "algo-final4-8",
+        "kind": "code",
+        "unit": "8장 탐욕적 기법",
+        "prompt": "13주차 과제 Dijkstra 코드 그대로다. 실행 결과(8줄)를 쓰시오.",
+        "answer": "Step 1: [0, 7, 9999, 9999, 3, 10, 9999]\nStep 2: [0, 5, 9999, 14, 3, 10, 8]\nStep 3: [0, 5, 9, 14, 3, 10, 8]\nStep 4: [0, 5, 9, 12, 3, 10, 8]\nStep 5: [0, 5, 9, 11, 3, 10, 8]\nStep 6: [0, 5, 9, 11, 3, 10, 8]\n최종  : [0, 5, 9, 11, 3, 10, 8]\npath = ['A', 'E', 'B', 'C', 'A', 'A', 'E']",
+        "explanation": "dist는 adj[A] 행으로 시작하고 A는 루프 전에 이미 확정(found). 그래서 Step 1 다음에 고르는 정점은 A가 아니라 E(3). 확정 순서는 E(3) → B(5) → G(8) → C(9) → F(10) → D(11). 각 Step 줄은 고르기 전 dist입니다. dist는 누적 거리라 dist[u] + adj[u][w]로 비교: D는 14 → 12(G 경유) → 11(C 경유). path[w]는 w 직전 정점.\nStep 1: [0, 7, 9999, 9999, 3, 10, 9999]\nStep 2: [0, 5, 9999, 14, 3, 10, 8]\nStep 3: [0, 5, 9, 14, 3, 10, 8]\nStep 4: [0, 5, 9, 12, 3, 10, 8]\nStep 5: [0, 5, 9, 11, 3, 10, 8]\nStep 6: [0, 5, 9, 11, 3, 10, 8]\n최종  : [0, 5, 9, 11, 3, 10, 8]\npath = ['A', 'E', 'B', 'C', 'A', 'A', 'E']",
+        "code": "INF = 9999\n\ndef getMinVertex(dist, selected):\n    minv = -1\n    mindist = INF\n    for v in range(len(dist)):\n        if not selected[v] and dist[v] < mindist:\n            mindist = dist[v]\n            minv = v\n    return minv\n\ndef shortest_path_dijkstra(vtx, adj, start):\n    vsize = len(vtx)\n    dist = list(adj[start])         # start에서 직접 가는 거리\n    dist[start] = 0\n    path = [start] * vsize          # path[w] : w 직전 정점\n    found = [False] * vsize\n    found[start] = True\n    for i in range(vsize - 1):\n        print('Step%2d:' % (i + 1), dist)\n        u = getMinVertex(dist, found)\n        found[u] = True\n        for w in range(vsize):\n            if not found[w] and dist[u] + adj[u][w] < dist[w]:\n                dist[w] = dist[u] + adj[u][w]\n                path[w] = u\n    print('최종  :', dist)\n    return path\n\nvtx = list('ABCDEFG')\nadj = [[  0,  7,INF,INF,  3, 10,INF],\n       [  7,  0,  4, 10,  2,  6,INF],\n       [INF,  4,  0,  2,INF,INF,INF],\n       [INF, 10,  2,  0, 11,  9,  4],\n       [  3,  2,INF, 11,  0,INF,  5],\n       [ 10,  6,INF,  9,INF,  0,INF],\n       [INF,INF,INF,  4,  5,INF,  0]]\npath = shortest_path_dijkstra(vtx, adj, 0)\nprint('path =', [vtx[p] for p in path])",
+        "accepted": [
+          "Step 1: [0, 7, 9999, 9999, 3, 10, 9999]\nStep 2: [0, 5, 9999, 14, 3, 10, 8]\nStep 3: [0, 5, 9, 14, 3, 10, 8]\nStep 4: [0, 5, 9, 12, 3, 10, 8]\nStep 5: [0, 5, 9, 11, 3, 10, 8]\nStep 6: [0, 5, 9, 11, 3, 10, 8]\n최종  : [0, 5, 9, 11, 3, 10, 8]\npath = ['A', 'E', 'B', 'C', 'A', 'A', 'E']"
+        ]
+      },
+      {
+        "id": "algo-final4-9",
+        "kind": "code",
+        "unit": "8장 탐욕적 기법",
+        "prompt": "13주차 과제 분할 가능한 배낭 코드다. 출력(2줄)을 쓰시오.",
+        "answer": "168.0\n240.0",
+        "explanation": "무게당 가치: ① B 10, A 8, C 7.5 → B(12) + A 6/10 = 120 + 48 = 168.0 ② C 5, A 6, D 4, B 1 → A(10) + C(20) + D 20/30 = 60 + 100 + 80 = 240.0. fraction이 실수라 결과가 .0으로 끝납니다.\n168.0\n240.0",
+        "code": "def knapSack_fractional_greedy(obj, W):\n    obj.sort(key=lambda o: o[2] / o[1], reverse=True)   # 무게당 가치 내림차순\n    totalValue = 0\n    for o in obj:\n        if W <= 0:\n            break\n        if W - o[1] >= 0:\n            W -= o[1]\n            totalValue += o[2]\n        else:\n            fraction = W / o[1]\n            totalValue += o[2] * fraction\n            W = int(W - (o[1] * fraction))\n    return totalValue\n\nobj = [(\"A\",10,80), (\"B\",12,120), (\"C\",8,60)]          # (이름, 무게, 가치)\nprint(knapSack_fractional_greedy(obj, 18))\n\nobj = [(\"A\",10,60), (\"B\",40,40), (\"C\",20,100), (\"D\",30,120)]\nprint(knapSack_fractional_greedy(obj, 50))",
+        "accepted": [
+          "168.0\n240.0"
+        ]
+      },
+      {
+        "id": "algo-final4-10",
+        "kind": "code",
+        "unit": "9장 백트래킹·분기 한정",
+        "prompt": "14주차 과제 미로 찾기 코드(작은 미로)다. 출력은? (경로 칸 수, 방문한 칸 수)",
+        "answer": "9 12",
+        "explanation": "방향 순서는 오른쪽 → 아래 → 왼쪽 → 위. (1,1)에서 오른쪽부터 가서 (2,1) (3,1) (3,2)까지 갔다가 막혀 되돌아오고(sol만 0으로, mark는 남음), 아래로 내려가 (1,4)에서 오른쪽 끝 출구(5,4)에 닿습니다. 경로 9칸, 방문 12칸.\n9 12",
+        "code": "maze = [[0, 1, 0, 0, 0, 0],\n        [0, 1, 1, 1, 0, 0],\n        [0, 1, 0, 1, 0, 0],\n        [0, 1, 0, 0, 0, 0],\n        [0, 1, 1, 1, 1, 2],\n        [0, 0, 0, 0, 0, 0]]\n# 0: 벽, 1: 길, 2: 출구\n\ndef isSafe(maze, x, y, mark):\n    W, H = len(maze[0]), len(maze)\n    if x >= 0 and x < W and y >= 0 and y < H:\n        if maze[y][x] != 0 and mark[y][x] == 0:\n            return True\n    return False\n\ndef DFS_maze(maze, x, y, sol, mark):\n    if not isSafe(maze, x, y, mark):\n        return False\n    mark[y][x] = 1\n    sol[y][x] = 1\n    if maze[y][x] == 2:\n        return True\n    if DFS_maze(maze, x + 1, y, sol, mark): return True   # 오른쪽\n    if DFS_maze(maze, x, y + 1, sol, mark): return True   # 아래\n    if DFS_maze(maze, x - 1, y, sol, mark): return True   # 왼쪽\n    if DFS_maze(maze, x, y - 1, sol, mark): return True   # 위\n    sol[y][x] = 0                                         # 막다른 길: 백트래킹\n    return False\n\nW, H = len(maze[0]), len(maze)\nsol = [[0] * W for _ in range(H)]\nmark = [[0] * W for _ in range(H)]\nDFS_maze(maze, 1, 0, sol, mark)          # 입구: x=1, y=0\nprint(sum(map(sum, sol)), sum(map(sum, mark)))",
+        "accepted": [
+          "9 12"
+        ]
+      },
+      {
+        "id": "algo-final4-11",
+        "kind": "table",
+        "unit": "5장 트리·분할 정복",
+        "prompt": "9주차 과제 5의 트리: 루트 6, 6의 자식 4·9, 4의 자식 2·5, 9의 자식 7·10, 2의 자식 1·3, 7의 오른쪽 자식 8, 10의 오른쪽 자식 11. 전위·중위·후위 순회 결과를 쓰시오.",
+        "answer": "전위: 6 4 2 1 3 5 9 7 8 10 11\n중위: 1 2 3 4 5 6 7 8 9 10 11\n후위: 1 3 2 5 4 8 7 11 10 9 6",
+        "explanation": "이진 탐색 트리라 중위 순회는 1~11 오름차순입니다. 8은 7의 오른쪽이라 전위에서 7 다음, 후위에서 7 앞에 나옵니다."
+      },
+      {
+        "id": "algo-final4-12",
+        "kind": "table",
+        "unit": "6장 시간-공간",
+        "prompt": "10주차 과제 3의 확인 문제: shift_table(\"BANANA\")에서 A, B, N, M의 값을 쓰시오.",
+        "answer": "A=2, B=5, N=1, M=6",
+        "explanation": "for i in range(m−1)이라 마지막 A(i=5)는 빼고 i=0~4만 봅니다. B(0)=5, A(1)=4 → A(3)=2로 덮어씀, N(2)=3 → N(4)=1로 덮어씀. M은 패턴에 없어 m=6. 같은 문자는 가장 오른쪽 위치 값이 남습니다.",
+        "accepted": [
+          "2 5 1 6",
+          "A=2, B=5, N=1, M=6"
+        ]
+      },
+      {
+        "id": "algo-final4-13",
+        "kind": "table",
+        "unit": "6장 시간-공간",
+        "prompt": "10주차 과제 2: A = [1, 4, 1, 2, 7, 5, 2]를 카운팅 정렬한다. (1) 누적합 직후 count 배열 (2) count[2]의 값과 그 의미를 쓰시오.",
+        "answer": "(1) [0, 2, 4, 4, 5, 6, 6, 7]\n(2) 4 — 2 이하인 값이 4개, 즉 값 2가 들어갈 마지막 자리가 4번째(인덱스 3)",
+        "explanation": "빈도 [0, 2, 2, 0, 1, 1, 0, 1]를 앞에서부터 더합니다. count[v] = v가 끝나는 위치 + 1. 배치할 때 count[v]를 1 줄이고 그 인덱스에 넣으므로, 2 두 개는 인덱스 3, 2에 들어갑니다."
+      },
+      {
+        "id": "algo-final4-14",
+        "kind": "concept",
+        "unit": "6장 시간-공간",
+        "prompt": "기수 정렬을 낮은 자리(일의 자리)부터 해도 결과가 맞는 이유로 옳은 것은?",
+        "answer": "같은 버킷 안에서 이전 순서를 유지(안정 정렬)하기 때문",
+        "explanation": "각 자리를 정렬할 때 같은 버킷 안에서는 먼저 들어온 것이 먼저 나오므로(FIFO, 안정 정렬) 앞에서 정렬한 낮은 자리의 순서가 깨지지 않습니다. 비교는 하지 않습니다.",
+        "options": [
+          "같은 버킷 안에서 이전 순서를 유지(안정 정렬)하기 때문",
+          "높은 자리 숫자가 항상 더 크기 때문",
+          "버킷 안에서 다시 비교 정렬하기 때문",
+          "자릿수가 모두 같아야만 하기 때문"
+        ],
+        "correct": 0
+      },
+      {
+        "id": "algo-final4-15",
+        "kind": "concept",
+        "unit": "6장 시간-공간",
+        "prompt": "카운팅 정렬의 마지막 배치 반복문을 뒤에서부터가 아니라 앞에서부터 돌리면 어떻게 되는가?",
+        "answer": "같은 값끼리의 원래 순서가 뒤바뀌어 안정 정렬이 아니게 된다",
+        "explanation": "count[v]는 v가 들어갈 마지막 자리부터 줄어듭니다. 앞에서부터 꺼내면 같은 값 중 먼저 나온 원소가 뒤쪽 자리에 들어가 순서가 뒤집힙니다. 숫자만 정렬하면 결과는 같아 보이지만, 레코드(키+데이터)나 기수 정렬의 자리별 정렬에서는 틀린 결과가 됩니다.",
+        "options": [
+          "같은 값끼리의 원래 순서가 뒤바뀌어 안정 정렬이 아니게 된다",
+          "정렬 결과가 오름차순이 아니게 된다",
+          "IndexError가 난다",
+          "시간 복잡도가 O(n²)이 된다"
+        ],
+        "correct": 0
+      },
+      {
+        "id": "algo-final4-16",
+        "kind": "concept",
+        "unit": "6장 시간-공간",
+        "prompt": "호스풀 shift_table에서 for문을 range(m)이 아니라 range(m−1)로 도는 이유는?",
+        "answer": "마지막 문자의 시프트 값이 0이 되어 이동하지 못하기 때문",
+        "explanation": "마지막 문자까지 넣으면 그 문자의 값이 m−1−(m−1) = 0이 됩니다. 텍스트에서 패턴 끝에 그 문자가 놓이고 불일치하면 0칸 이동이라 무한 반복합니다. 마지막 문자는 \"패턴의 앞부분 중 가장 오른쪽 위치\"로만 계산해야 합니다.",
+        "options": [
+          "마지막 문자의 시프트 값이 0이 되어 이동하지 못하기 때문",
+          "마지막 문자는 항상 패턴에 없는 문자로 취급하기 때문",
+          "IndexError를 피하기 위해서",
+          "첫 문자만 따로 처리하기 위해서"
+        ],
+        "correct": 0
+      }
+    ]
   }
 ]

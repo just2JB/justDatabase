@@ -629,10 +629,336 @@ print(nodes)''',
     return out
 
 
+# ---------------------------------------------------------------- set 4 (9~14주차 과제 코드 그대로 · 1~3회에 없던 것)
+RADIX = '''BUCKETS = 10                   # 버킷(큐)의 개수 (십진수)
+DIGITS = 3                     # 정렬할 숫자의 자릿수
+
+def radix_sort(A):
+    queues = [[] for _ in range(BUCKETS)]
+    factor = 1                 # 현재 자리의 단위 (1, 10, 100)
+    for d in range(DIGITS):    # 낮은 자리부터
+        for x in A:
+            queues[(x // factor) % BUCKETS].append(x)
+        i = 0
+        for b in range(BUCKETS):          # 버킷 0~9를 순서대로 꺼냄
+            while queues[b]:
+                A[i] = queues[b].pop(0)   # 먼저 들어간 것부터 (FIFO)
+                i += 1
+        factor *= BUCKETS
+        print("step", d + 1, A)
+'''
+ALPHA = '''def key(ch):
+    # 알파벳 순서가 먼저, 같은 글자면 소문자 → 대문자  (키 범위 k = 52)
+    return (ord(ch.lower()) - ord('a')) * 2 + (1 if ch.isupper() else 0)
+
+def counting_sort_alpha(A):
+    k = 52
+    output = [None] * len(A)
+    count = [0] * k
+    for ch in A:                          # ① 빈도
+        count[key(ch)] += 1
+    for i in range(1, k):                 # ② 누적합
+        count[i] += count[i - 1]
+    for i in range(len(A) - 1, -1, -1):   # ③ 뒤에서부터 배치
+        count[key(A[i])] -= 1
+        output[count[key(A[i])]] = A[i]
+    return output
+'''
+CLOSEST = '''import math
+
+def distance(p1, p2):
+    return math.sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2)
+
+def closest_pair(P):                      # 억지 기법 (점이 적을 때)
+    n = len(P)
+    mindist = float("inf")
+    for i in range(n - 1):
+        for j in range(i + 1, n):
+            mindist = min(mindist, distance(P[i], P[j]))
+    return mindist
+
+def strip_closest(P, d):
+    d_min = d
+    P.sort(key=lambda p: p[1])            # y좌표 순으로 정렬
+    for i in range(len(P)):
+        j = i + 1
+        while j < len(P) and (P[j][1] - P[i][1]) < d_min:
+            d_min = min(d_min, distance(P[i], P[j]))
+            j += 1
+    return d_min
+
+def closest_pair_dist(P, n):
+    if n <= 3:
+        return closest_pair(P)
+    mid = n // 2
+    mid_x = P[mid][0]
+    dl = closest_pair_dist(P[:mid], mid)
+    dr = closest_pair_dist(P[mid:], n - mid)
+    d = min(dl, dr)
+    Pm = [p for p in P if abs(p[0] - mid_x) < d]
+    print("dl =", round(dl, 3), "dr =", round(dr, 3), "strip =", Pm)
+    return strip_closest(Pm, d)
+'''
+PRIM_P4 = '''INF = 9999
+
+def getMinVertex(dist, selected):
+    minv = -1
+    mindist = INF
+    for v in range(len(dist)):
+        if not selected[v] and dist[v] < mindist:
+            mindist = dist[v]
+            minv = v
+    return minv
+
+vertex = ['A','B','C','D','E','F','G']
+weight = [[None, 29,None,None,None, 10,None],
+          [  29,None, 16,None,None,None, 15],
+          [None, 16,None, 12,None,None,None],
+          [None,None, 12,None, 22,None, 18],
+          [None,None,None, 22,None, 27, 25],
+          [  10,None,None,None, 27,None,None],
+          [None, 15,None, 18, 25,None,None]]
+
+def MSTPrim(vertex, adj):
+    vsize = len(vertex)
+    dist = [INF] * vsize
+    dist[0] = 0                  # 시작 정점 A
+    selected = [False] * vsize
+    total = 0
+    parent = [-1] * vsize
+    for i in range(vsize):
+        u = getMinVertex(dist, selected)
+        selected[u] = True
+        total += dist[u]
+        print(vertex[u], ':', dist)
+        for v in range(vsize):
+            if not selected[v] and adj[u][v] is not None:
+                if adj[u][v] < dist[v]:
+                    dist[v] = adj[u][v]
+                    parent[v] = u
+    for v in range(vsize):
+        p = parent[v]
+        if p != -1:
+            print('간선:', vertex[p], vertex[v], adj[p][v])
+    print('MST 총 비용 =', total)
+
+MSTPrim(vertex, weight)'''
+KRUSKAL_P5 = '''def find(x):
+    if parent[x] != x: parent[x] = find(parent[x])
+    return parent[x]
+
+def union(a, b):
+    a, b = find(a), find(b)
+    if a < b: parent[b] = a
+    else: parent[a] = b
+
+n = 7                                  # 정점 1 ~ 7
+edges = [(29,1,2), (75,1,5), (35,2,3), (34,2,6), (7,3,4),
+         (23,4,6), (13,4,7), (53,5,6), (25,6,7)]  # (비용, a, b)
+parent = list(range(n + 1))
+edges.sort()                           # 비용 오름차순
+result = 0
+for cost, a, b in edges:
+    if find(a) != find(b):
+        union(a, b); result += cost
+    print(a, b, parent)
+print('MST 총 비용 =', result)'''
+DIJKSTRA_P6 = '''INF = 9999
+
+def getMinVertex(dist, selected):
+    minv = -1
+    mindist = INF
+    for v in range(len(dist)):
+        if not selected[v] and dist[v] < mindist:
+            mindist = dist[v]
+            minv = v
+    return minv
+
+def shortest_path_dijkstra(vtx, adj, start):
+    vsize = len(vtx)
+    dist = list(adj[start])         # start에서 직접 가는 거리
+    dist[start] = 0
+    path = [start] * vsize          # path[w] : w 직전 정점
+    found = [False] * vsize
+    found[start] = True
+    for i in range(vsize - 1):
+        print('Step%2d:' % (i + 1), dist)
+        u = getMinVertex(dist, found)
+        found[u] = True
+        for w in range(vsize):
+            if not found[w] and dist[u] + adj[u][w] < dist[w]:
+                dist[w] = dist[u] + adj[u][w]
+                path[w] = u
+    print('최종  :', dist)
+    return path
+
+vtx = list('ABCDEFG')
+adj = [[  0,  7,INF,INF,  3, 10,INF],
+       [  7,  0,  4, 10,  2,  6,INF],
+       [INF,  4,  0,  2,INF,INF,INF],
+       [INF, 10,  2,  0, 11,  9,  4],
+       [  3,  2,INF, 11,  0,INF,  5],
+       [ 10,  6,INF,  9,INF,  0,INF],
+       [INF,INF,INF,  4,  5,INF,  0]]
+path = shortest_path_dijkstra(vtx, adj, 0)
+print('path =', [vtx[p] for p in path])'''
+FRACTIONAL_P3 = '''def knapSack_fractional_greedy(obj, W):
+    obj.sort(key=lambda o: o[2] / o[1], reverse=True)   # 무게당 가치 내림차순
+    totalValue = 0
+    for o in obj:
+        if W <= 0:
+            break
+        if W - o[1] >= 0:
+            W -= o[1]
+            totalValue += o[2]
+        else:
+            fraction = W / o[1]
+            totalValue += o[2] * fraction
+            W = int(W - (o[1] * fraction))
+    return totalValue
+
+obj = [("A",10,80), ("B",12,120), ("C",8,60)]          # (이름, 무게, 가치)
+print(knapSack_fractional_greedy(obj, 18))
+
+obj = [("A",10,60), ("B",40,40), ("C",20,100), ("D",30,120)]
+print(knapSack_fractional_greedy(obj, 50))'''
+MAZE = '''maze = [[0, 1, 0, 0, 0, 0],
+        [0, 1, 1, 1, 0, 0],
+        [0, 1, 0, 1, 0, 0],
+        [0, 1, 0, 0, 0, 0],
+        [0, 1, 1, 1, 1, 2],
+        [0, 0, 0, 0, 0, 0]]
+# 0: 벽, 1: 길, 2: 출구
+
+def isSafe(maze, x, y, mark):
+    W, H = len(maze[0]), len(maze)
+    if x >= 0 and x < W and y >= 0 and y < H:
+        if maze[y][x] != 0 and mark[y][x] == 0:
+            return True
+    return False
+
+def DFS_maze(maze, x, y, sol, mark):
+    if not isSafe(maze, x, y, mark):
+        return False
+    mark[y][x] = 1
+    sol[y][x] = 1
+    if maze[y][x] == 2:
+        return True
+    if DFS_maze(maze, x + 1, y, sol, mark): return True   # 오른쪽
+    if DFS_maze(maze, x, y + 1, sol, mark): return True   # 아래
+    if DFS_maze(maze, x - 1, y, sol, mark): return True   # 왼쪽
+    if DFS_maze(maze, x, y - 1, sol, mark): return True   # 위
+    sol[y][x] = 0                                         # 막다른 길: 백트래킹
+    return False
+
+W, H = len(maze[0]), len(maze)
+sol = [[0] * W for _ in range(H)]
+mark = [[0] * W for _ in range(H)]
+DFS_maze(maze, 1, 0, sol, mark)          # 입구: x=1, y=0
+print(sum(map(sum, sol)), sum(map(sum, mark)))'''
+PAINT_STICK = '''def paint_dp(n):           # 파랑은 연속 불가, 노랑은 연속 가능
+    f = [0] * (n + 1)
+    f[1] = 2
+    if n >= 2:
+        f[2] = 3
+    for i in range(3, n + 1):
+        f[i] = f[i - 1] + f[i - 2]
+    return f
+
+def stick_dp(n):           # 파랑 1cm, 노랑 1cm, 빨강 2cm
+    f = [0] * (n + 1)
+    f[1] = 2
+    if n >= 2:
+        f[2] = 5
+    for i in range(3, n + 1):
+        f[i] = 2 * f[i - 1] + f[i - 2]
+    return f
+
+print(paint_dp(8)[8], stick_dp(6)[6])'''
+
+
+def tree_orders(t):
+    """t = (값, 왼쪽, 오른쪽) 튜플 트리 → 전위, 중위, 후위, 높이"""
+    if t is None:
+        return [], [], [], 0
+    v, l, r = t
+    pl, il, ql, hl = tree_orders(l)
+    pr, ir, qr, hr = tree_orders(r)
+    return [v] + pl + pr, il + [v] + ir, ql + qr + [v], max(hl, hr) + 1
+
+
+def set4():
+    out = []
+    # ---- code
+    treeAJ = ("root = TNode('A', TNode('B', TNode('D', TNode('H'), TNode('I')), TNode('E', TNode('J'))),\n"
+              "               TNode('C', TNode('F'), TNode('G')))")
+    out.append(code_q(U5, '9주차 과제 1·2의 트리(A~J)다. 다음 코드의 실행 결과(4줄)를 쓰시오.',
+                      TREE + HEIGHT + '\n' + treeAJ + '\npreorder(root); print()\ninorder(root); print()\npostorder(root); print()\nprint("높이 =", calc_height(root))',
+                      'E는 왼쪽 자식 J만 있습니다. 중위에서 J가 E보다 먼저, 후위에서 J E 순서. 가장 긴 경로 A→B→D→H(또는 I, J)가 4층이라 높이 4. 재귀는 None에서 0을 돌려주며 끝납니다.\n{out}'))
+    out.append(code_q(U5, '9주차 과제 3·4의 최근접 쌍 분할 정복 코드다. 출력(2줄)을 쓰시오.',
+                      CLOSEST + '\nP = [(2, 3), (12, 30), (40, 50), (5, 1), (12, 10), (3, 4)]\nP.sort(key=lambda p: p[0])            # x좌표 순 정렬\nprint(round(closest_pair_dist(P, len(P)), 3))',
+                      'x로 정렬: (2,3) (3,4) (5,1) | (12,30) (12,10) (40,50). 점 6개 → 왼쪽 3개·오른쪽 3개는 억지 기법. 왼쪽 최소 = (2,3)-(3,4) = √2 ≈ 1.414, 오른쪽 최소 = (12,30)-(12,10) = 20. d = 1.414. 가운데 x = 12에서 d 안쪽(|x−12| < 1.414) 점만 strip에 넣고 y순으로 비교하는데, y 차이 20 ≥ d라 거리 계산 없이 끝납니다.\n{out}'))
+    out.append(code_q(U6, '10주차 과제 1의 기수 정렬이다. 출력(3줄)을 쓰시오.',
+                      RADIX + '\ndata = [329, 457, 657, 839, 436, 720, 355]\nradix_sort(data)',
+                      'step 1은 일의 자리(0,5,6,7,7,9,9), step 2는 십의 자리, step 3은 백의 자리 기준. 같은 버킷 안에서는 먼저 들어간 순서(FIFO)를 지키므로 앞 자리 정렬 결과가 유지됩니다.\n{out}'))
+    out.append(code_q(U6, '10주차 과제 4(카운팅 정렬 응용)를 이렇게 풀었다. 출력(2줄)을 쓰시오.',
+                      ALPHA + "\ndata = ['a', 'F', 'c', 'Z', 'y', 'D', 'o']\nprint([key(c) for c in data])\nprint(counting_sort_alpha(data))",
+                      "키 = (알파벳 번호)×2 + (대문자면 1). a=0, c=4, D=3×2+1=7, F=5×2+1=11, o=14×2=28, y=24×2=48, Z=25×2+1=51. 키가 작은 순서가 곧 출력 순서입니다.\n{out}"))
+    out.append(code_q(U7, '12주차 과제 1(아파트 칠하기)·2(막대 만들기)다. 출력은?',
+                      PAINT_STICK,
+                      '칠하기 f(n) = f(n−1) + f(n−2): 2, 3, 5, 8, 13, 21, 34, 55. 막대 f(n) = 2f(n−1) + f(n−2): 2, 5, 12, 29, 70, 169. 마지막이 1cm(파랑·노랑 2가지)면 f(n−1), 2cm(빨강)면 f(n−2).\n{out}'))
+    out.append(code_q(U8, '13주차 과제 Prim 코드 그대로다. 실행 결과(14줄)를 쓰시오.',
+                      PRIM_P4,
+                      'dist[0] = 0이라 첫 선택은 A. print는 u를 고른 직후·갱신 전에 찍힙니다. dist는 트리에 붙이는 간선 하나의 가중치라 B 29→16, G 25→18→15처럼 줄어듭니다. 간선은 선택 순서가 아니라 정점 번호(B~G) 순서로 출력됩니다.\n{out}'))
+    out.append(code_q(U8, '13주차 과제 Kruskal 코드 그대로다. 실행 결과(10줄)를 쓰시오.',
+                      KRUSKAL_P5,
+                      '비용 순: 7(3-4) 13(4-7) 23(4-6) 25(6-7)✗ 29(1-2) 34(2-6) 35(2-3)✗ 53(5-6) 75(1-5)✗. union은 번호가 작은 대표를 부모로, find는 경로 압축으로 parent를 바로 루트로 바꿉니다. 사이클이어도 parent는 출력됩니다.\n{out}'))
+    out.append(code_q(U8, '13주차 과제 Dijkstra 코드 그대로다. 실행 결과(8줄)를 쓰시오.',
+                      DIJKSTRA_P6,
+                      'dist는 adj[A] 행으로 시작하고 A는 루프 전에 이미 확정(found). 그래서 Step 1 다음에 고르는 정점은 A가 아니라 E(3). 확정 순서는 E(3) → B(5) → G(8) → C(9) → F(10) → D(11). 각 Step 줄은 고르기 전 dist입니다. dist는 누적 거리라 dist[u] + adj[u][w]로 비교: D는 14 → 12(G 경유) → 11(C 경유). path[w]는 w 직전 정점.\n{out}'))
+    out.append(code_q(U8, '13주차 과제 분할 가능한 배낭 코드다. 출력(2줄)을 쓰시오.',
+                      FRACTIONAL_P3,
+                      '무게당 가치: ① B 10, A 8, C 7.5 → B(12) + A 6/10 = 120 + 48 = 168.0 ② C 5, A 6, D 4, B 1 → A(10) + C(20) + D 20/30 = 60 + 100 + 80 = 240.0. fraction이 실수라 결과가 .0으로 끝납니다.\n{out}'))
+    out.append(code_q(U9, '14주차 과제 미로 찾기 코드(작은 미로)다. 출력은? (경로 칸 수, 방문한 칸 수)',
+                      MAZE,
+                      '방향 순서는 오른쪽 → 아래 → 왼쪽 → 위. (1,1)에서 오른쪽부터 가서 (2,1) (3,1) (3,2)까지 갔다가 막혀 되돌아오고(sol만 0으로, mark는 남음), 아래로 내려가 (1,4)에서 오른쪽 끝 출구(5,4)에 닿습니다. 경로 9칸, 방문 12칸.\n{out}'))
+    # ---- table
+    bst = (6, (4, (2, (1, None, None), (3, None, None)), (5, None, None)), (9, (7, None, (8, None, None)), (10, None, (11, None, None))))
+    pre, ino, post, _ = tree_orders(bst)
+    out.append(q('table', U5, '9주차 과제 5의 트리: 루트 6, 6의 자식 4·9, 4의 자식 2·5, 9의 자식 7·10, 2의 자식 1·3, 7의 오른쪽 자식 8, 10의 오른쪽 자식 11. 전위·중위·후위 순회 결과를 쓰시오.',
+                 f'전위: {" ".join(map(str, pre))}\n중위: {" ".join(map(str, ino))}\n후위: {" ".join(map(str, post))}',
+                 '이진 탐색 트리라 중위 순회는 1~11 오름차순입니다. 8은 7의 오른쪽이라 전위에서 7 다음, 후위에서 7 앞에 나옵니다.'))
+    P = 'BANANA'
+    tbl = {}
+    for i in range(len(P) - 1):
+        tbl[P[i]] = len(P) - 1 - i
+    shifts = ', '.join(f'{c}={tbl.get(c, len(P))}' for c in 'ABNM')
+    out.append(q('table', U6, '10주차 과제 3의 확인 문제: shift_table("BANANA")에서 A, B, N, M의 값을 쓰시오.',
+                 shifts, 'for i in range(m−1)이라 마지막 A(i=5)는 빼고 i=0~4만 봅니다. B(0)=5, A(1)=4 → A(3)=2로 덮어씀, N(2)=3 → N(4)=1로 덮어씀. M은 패턴에 없어 m=6. 같은 문자는 가장 오른쪽 위치 값이 남습니다.',
+                 accepted=[shifts, ' '.join(str(tbl.get(c, len(P))) for c in 'ABNM')]))
+    A = [1, 4, 1, 2, 7, 5, 2]
+    freq, cum, res = counting_steps(A)
+    out.append(q('table', U6, f'10주차 과제 2: A = {fmt(A)}를 카운팅 정렬한다. (1) 누적합 직후 count 배열 (2) count[2]의 값과 그 의미를 쓰시오.',
+                 f'(1) {fmt(cum)}\n(2) {cum[2]} — 2 이하인 값이 {cum[2]}개, 즉 값 2가 들어갈 마지막 자리가 {cum[2]}번째(인덱스 {cum[2] - 1})',
+                 f'빈도 {fmt(freq)}를 앞에서부터 더합니다. count[v] = v가 끝나는 위치 + 1. 배치할 때 count[v]를 1 줄이고 그 인덱스에 넣으므로, 2 두 개는 인덱스 3, 2에 들어갑니다.'))
+    # ---- concept
+    out.append(q('concept', U6, '기수 정렬을 낮은 자리(일의 자리)부터 해도 결과가 맞는 이유로 옳은 것은?', None,
+                 '각 자리를 정렬할 때 같은 버킷 안에서는 먼저 들어온 것이 먼저 나오므로(FIFO, 안정 정렬) 앞에서 정렬한 낮은 자리의 순서가 깨지지 않습니다. 비교는 하지 않습니다.',
+                 options=['같은 버킷 안에서 이전 순서를 유지(안정 정렬)하기 때문', '높은 자리 숫자가 항상 더 크기 때문', '버킷 안에서 다시 비교 정렬하기 때문', '자릿수가 모두 같아야만 하기 때문'], correct=0))
+    out.append(q('concept', U6, '카운팅 정렬의 마지막 배치 반복문을 뒤에서부터가 아니라 앞에서부터 돌리면 어떻게 되는가?', None,
+                 'count[v]는 v가 들어갈 마지막 자리부터 줄어듭니다. 앞에서부터 꺼내면 같은 값 중 먼저 나온 원소가 뒤쪽 자리에 들어가 순서가 뒤집힙니다. 숫자만 정렬하면 결과는 같아 보이지만, 레코드(키+데이터)나 기수 정렬의 자리별 정렬에서는 틀린 결과가 됩니다.',
+                 options=['같은 값끼리의 원래 순서가 뒤바뀌어 안정 정렬이 아니게 된다', '정렬 결과가 오름차순이 아니게 된다', 'IndexError가 난다', '시간 복잡도가 O(n²)이 된다'], correct=0))
+    out.append(q('concept', U6, '호스풀 shift_table에서 for문을 range(m)이 아니라 range(m−1)로 도는 이유는?', None,
+                 '마지막 문자까지 넣으면 그 문자의 값이 m−1−(m−1) = 0이 됩니다. 텍스트에서 패턴 끝에 그 문자가 놓이고 불일치하면 0칸 이동이라 무한 반복합니다. 마지막 문자는 "패턴의 앞부분 중 가장 오른쪽 위치"로만 계산해야 합니다.',
+                 options=['마지막 문자의 시프트 값이 0이 되어 이동하지 못하기 때문', '마지막 문자는 항상 패턴에 없는 문자로 취급하기 때문', 'IndexError를 피하기 위해서', '첫 문자만 따로 처리하기 위해서'], correct=0))
+    return out
+
+
 SETS = [
     ('final1', '기말 모의고사 1회 · 과제·특강 입력', '1회 기본', '과제·2차 퀴즈 특강의 입력 그대로 · 코드 8 · 표 5 · 개념 3', set1),
     ('final2', '기말 모의고사 2회 · 입력 바꿔 풀기', '2회 응용', '입력을 바꾼 코드 읽기와 Floyd·LCS·허프만·Union-Find', set2),
     ('final3', '기말 모의고사 3회 · 계산량 많은 문제', '3회 고난도', '분기 한정·Kruskal·Prim·DP 표 등 시간이 걸리는 문제', set3),
+    ('final4', '기말 모의고사 4회 · 9~14주차 과제 코드', '4회 과제', '1~3회에 없던 과제: 최근접 쌍·기수 정렬·알파벳 카운팅·Prim·Kruskal·Dijkstra 코드 그대로·미로·칠하기', set4),
 ]
 
 data = []

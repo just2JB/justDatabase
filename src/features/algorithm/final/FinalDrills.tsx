@@ -36,7 +36,7 @@ export default function FinalDrills() {
   useEffect(() => { const url = new URL(location.href); if (url.searchParams.has('qtopic') || url.searchParams.has('drill')) { url.searchParams.delete('qtopic'); url.searchParams.delete('drill'); history.replaceState(history.state, '', url) } }, [])
   const list = drills.filter(d => d.topic === unit), cur = list.find(d => d.id === open) ?? list[0]
   return <section id="final-visual-practice" className="content-enter fr-drills" role="tabpanel">
-    <p className="algo-source-note">그림 위의 노드·칸·영역을 직접 눌러 알고리즘을 한 단계씩 진행하는 문제입니다. 틀리면 이유를 알려 주고, 두 번 틀리면 정답을 보고 넘어갈 수 있어요. ‘다른 문제/랜덤’으로 새 입력을 계속 만들 수 있습니다.</p>
+    <p className="algo-source-note">그림 위의 노드·칸·영역을 직접 눌러 알고리즘을 한 단계씩 진행하는 문제입니다. 맞히면 방금 실행된 코드 줄(초록)과 판단 근거를 보여 주고, 틀리면 왜 아닌지 알려 줍니다. 전혀 모르겠으면 ‘모르겠어 · 정답과 근거 보기’로 풀이부터 따라가 보세요. 익숙해지면 ‘시험처럼’으로 바꾸면 됩니다. ‘다른 문제/랜덤’으로 새 입력을 계속 만들 수 있습니다.</p>
     <div className="algo-controls fr-choice" role="group" aria-label="단원">{units.map(u => <button key={u.id} type="button" aria-pressed={unit === u.id} onClick={() => { setUnit(u.id); setOpen(drills.find(d => d.topic === u.id)!.id) }}>{u.title}</button>)}</div>
     <div className="fr-drill-menu" role="group" aria-label="문제">{list.map(d => <button key={d.id} type="button" aria-pressed={cur.id === d.id} onClick={() => setOpen(d.id)}><b>{d.title}</b><small>{d.what}</small></button>)}</div>
     <div key={cur.id}>{cur.el()}</div>

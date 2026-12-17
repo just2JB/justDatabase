@@ -1,11 +1,51 @@
 import { useState, type ReactNode } from 'react'
-import { AlgoPic } from './AlgoPics'
+import { AlgoPic, hasPic } from './AlgoPics'
 
 /* 시각화 문제의 각 알고리즘이 ‘무슨 문제를 푸는지’ 한 장에 모은 정리.
  * 문제를 풀기 전에 입력 → 출력 예시, 동작 순서, 시간 복잡도, 함정을 먼저 본다. 예시 값은 과제 코드 규칙대로 손으로 계산했다. */
 export type About = { name: string; kind: string; does: ReactNode; inp: ReactNode; out: ReactNode; how: ReactNode[]; time: string; trap?: ReactNode }
 
 export const about: Record<string, About> = {
+  closest: { name: '최근접 쌍', kind: '분할 정복', does: '평면의 점들 중 가장 가까운 두 점 사이의 거리를 구한다.',
+    inp: <>점 6개 (x순 정렬)</>, out: <>최소 거리 1.414</>,
+    how: ['x순 정렬 후 반으로 나눔', '왼쪽 dl, 오른쪽 dr (점 3개 이하는 억지 기법)', 'd = min(dl, dr)', '가운데 선에서 d 안쪽 점(strip)만 y순으로 비교'],
+    time: 'O(n log² n)', trap: 'strip 조건은 |x − mid_x| < d (등호 없음). strip 안에서는 y 차이가 d보다 작은 동안만 비교.' },
+  radix: { name: '기수 정렬', kind: '분배 정렬 (비교 안 함)', does: '정수를 낮은 자리부터 한 자리씩 버킷(큐)에 나눠 담았다 꺼내 정렬한다.',
+    inp: <>[329, 457, 657, 839, 436, 720, 355]</>, out: <>step 3에서 정렬 완료</>,
+    how: ['일의 자리 숫자로 버킷 0~9에 넣기', '버킷 0부터 앞에서 꺼내기 (FIFO)', '십의 자리, 백의 자리로 반복'],
+    time: 'O(d·(n + k))', trap: '버킷이 큐라서 같은 숫자끼리는 앞 단계 순서 유지(안정). 그래서 낮은 자리부터 해도 맞다.' },
+  alpha: { name: '알파벳 카운팅 정렬', kind: '카운팅 정렬 응용', does: '대소문자 섞인 글자를 알파벳 순(같은 글자면 소문자 먼저)으로 정렬한다.',
+    inp: <>['a', 'F', 'c', 'Z', 'y', 'D', 'o']</>, out: <>a c D F o y Z</>,
+    how: ['키 = 알파벳 번호 × 2 (+1 대문자), k = 52', '키로 빈도 → 누적합', '뒤에서부터 배치'],
+    time: 'O(n + k)', trap: 'ASCII 순서면 대문자가 전부 먼저 나온다. 키를 직접 만드는 이유.' },
+  bino: { name: '이항계수', kind: '동적 계획법 vs 분할 정복', does: 'n개 중 k개를 고르는 경우의 수 C(n, k)를 구한다.',
+    inp: <>C(5, 3)</>, out: <>10</>,
+    how: ['기반 상황: k = 0 또는 k = n → 1', '일반 상황: C(n−1, k−1) + C(n−1, k)', 'DP는 표를 위에서부터 채움', '분할 정복은 같은 칸을 다시 계산'],
+    time: 'DP O(nk) · 분할 정복 호출 2C − 1번', trap: 'cnt += 1이 함수 맨 앞이면 cnt = 2 × C(n, k) − 1. C(6, 3) = 20 → 39.' },
+  fibmemo: { name: '피보나치 메모이제이션', kind: '동적 계획법 (하향식)', does: '재귀로 fib(n)을 구하되, 한 번 구한 값은 mem에 저장해 다시 쓴다.',
+    inp: <>fib_dp_mem(8)</>, out: <>21, cnt 15</>,
+    how: ['mem[n]이 None이면 계산하러 내려감', 'n < 2면 mem[n] = n', '아니면 fib(n−1) + fib(n−2)', '값이 있으면 바로 반환'],
+    time: 'O(n) · 호출 2n − 1번', trap: '그냥 재귀는 fib(8)에 67번 호출. is None 대신 not mem[n]을 쓰면 mem[0] = 0 때문에 틀린다.' },
+  recur: { name: '칠하기 · 막대 만들기', kind: '동적 계획법 (점화식)', does: '조건을 지키며 칠하거나 이어 붙이는 방법의 수를 점화식으로 센다.',
+    inp: <>n = 8 (칠하기) · n = 6 (막대)</>, out: <>55 · 169</>,
+    how: ['맨 끝 하나가 무엇이냐로 경우를 나눔', '칠하기 f(n) = f(n−1) + f(n−2)', '막대 f(n) = 2f(n−1) + f(n−2)', '작은 n부터 표를 채움'],
+    time: 'O(n)', trap: '칠하기 f(2) = 3 (파파 불가), 막대 f(2) = 5 (1cm 두 개 4가지 + 빨강 1가지).' },
+  coindp: { name: '거스름돈 DP', kind: '동적 계획법', does: '주어진 동전으로 금액을 만드는 최소 동전 수를 항상 최적으로 구한다.',
+    inp: <>동전 1·4·6원, 8원</>, out: <>2개 (4 + 4)</>,
+    how: ['C[i][j] = 동전 1~i로 j원 만드는 최소 개수', '안 쓰기 = 위 칸', '쓰기 = 같은 행 d칸 왼쪽 + 1', '둘 중 작은 값'],
+    time: 'O(n·M)', trap: '0-1 배낭과 달리 같은 행을 본다(동전 반복 사용). 탐욕은 6 + 1 + 1 = 3개로 실패.' },
+  perm: { name: '순열', kind: '백트래킹', does: '주어진 원소를 한 번씩 써서 만들 수 있는 모든 순서를 출력한다.',
+    inp: <>['A', 'B', 'C']</>, out: <>ABC, ACB, BAC, BCA, CAB, CBA</>,
+    how: ['level마다 안 쓴 글자를 i = 0부터 고름', 'bUsed로 사용 표시', 'level = n이면 출력', 'pop하고 bUsed = False로 되돌림'],
+    time: 'O(n · n!)', trap: '출력은 사전 순. 맨 오른쪽 자리부터 바뀐다.' },
+  maze: { name: '미로 탐색', kind: '백트래킹 (DFS)', does: '입구에서 출구까지 가는 길을 깊이 우선으로 찾아 sol에 표시한다.',
+    inp: <>9 × 11 미로, 입구 (3, 0)</>, out: <>출구까지의 길에 1</>,
+    how: ['범위 안·길·미방문이면 안전', '방문 표시 후 sol = 1', '오른쪽 → 아래 → 왼쪽 → 위', '다 막히면 sol = 0으로 지우고 돌아감'],
+    time: 'O(칸 수)', trap: 'maze[y][x]: y가 행, x가 열. 방향 순서가 바뀌면 경로가 달라진다.' },
+  bnb: { name: '0-1 배낭 분기 한정', kind: '분기 한정', does: '상태 공간 트리를 돌며 bound가 maxProfit보다 작은 가지를 잘라 최대 가치를 찾는다.',
+    inp: <>W = 10, 물건 5개</>, out: <>180, 노드 16개</>,
+    how: ['넣는 가지: 무게 초과면 안 감', '넣으면 maxProfit 먼저 갱신', 'bound = profit + 남은 물건 가치 전부', 'bound < maxProfit이면 가지치기'],
+    time: '최악 O(2ⁿ)', trap: '이 과제의 bound는 남은 가치를 무게 상관없이 다 더한다. 완전 탐색 63노드 → 16노드.' },
   traversal: { name: '트리 순회', kind: '분할 정복 (재귀)', does: '트리의 모든 노드를 정해진 순서로 한 번씩 방문해 값을 출력한다.',
     inp: <>루트 A, 왼쪽 B, 오른쪽 C</>, out: <>전위 A B C · 중위 B A C · 후위 B C A · 레벨 A B C</>,
     how: ['전위: 나 → 왼쪽 → 오른쪽', '중위: 왼쪽 → 나 → 오른쪽', '후위: 왼쪽 → 오른쪽 → 나', '레벨: 큐에 넣고 위층부터, 같은 층은 왼쪽부터'],
@@ -96,7 +136,7 @@ export function AlgoAbout({ id }: { id: string }) {
   if (!a) return null
   return <details className="fr-ab" open><summary>이 알고리즘은 뭐 하는 거? · <b>{a.name}</b><span className="kind">{a.kind}</span></summary>
     <p className="does">{a.does}</p>
-    <div className="fr-ab-top"><div className="fr-ab-pic"><AlgoPic id={id} label={a.name} /></div><Flow a={a} /></div>
+    <div className="fr-ab-top">{hasPic(id) ? <div className="fr-ab-pic"><AlgoPic id={id} label={a.name} /></div> : null}<Flow a={a} /></div>
     <div className="fr-ab-body"><div><h4>어떻게</h4><ol>{a.how.map((h, i) => <li key={i}>{h}</li>)}</ol></div>
       <div><h4>시간</h4><p className="time">{a.time}</p>{a.trap && <><h4>헷갈리는 점</h4><p>{a.trap}</p></>}</div></div>
   </details>
@@ -115,7 +155,7 @@ export function AlgoOverview({ groups, onPick }: { groups: { id: string; title: 
         return <button key={d.id} type="button" className="fr-ov-card" onClick={() => onPick(g.id, d.id)}>
           <span className="head"><b>{a.name}</b><span className="kind">{a.kind}</span></span>
           <span className="does">{a.does}</span>
-          <span className="fr-ov-pic"><AlgoPic id={d.id} label={a.name} /></span>
+          {hasPic(d.id) ? <span className="fr-ov-pic"><AlgoPic id={d.id} label={a.name} /></span> : null}
           <Flow a={a} />
           <span className="foot"><span>시간 {a.time}</span><span className="go">문제 풀기 →</span></span>
         </button> })}</div></section>)}

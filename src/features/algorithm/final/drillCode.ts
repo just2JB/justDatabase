@@ -1,7 +1,7 @@
 /* 시각화 문제 옆에 띄우는 코드.
  * 줄 끝의 `#@태그`는 화면에 나오지 않고, 문제 단계가 그 줄을 강조할 때 쓴다. 한 줄에 태그 여러 개 가능 (#@a,b). */
 export type CodeDoc = { title: string; lines: string[]; tags: Record<string, number[]> }
-function doc(title: string, src: string): CodeDoc {
+export function doc(title: string, src: string): CodeDoc {
   const tags: Record<string, number[]> = {}
   const lines = src.replace(/^\n/, '').split('\n').map((raw, i) => {
     const m = raw.match(/\s*#@([\w,]+)$/)

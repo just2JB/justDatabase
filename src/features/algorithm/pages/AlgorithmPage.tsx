@@ -9,7 +9,7 @@ import { finalTopics, isFinalTopic } from '../final/finalTopics'
 
 const FinalReview = lazy(() => import('../final/FinalReview'))
 
-function initialPage() { const topic = new URLSearchParams(location.search).get('topic'); return topic === 'practice' ? 'quiz' : topic === 'quiz' || algorithmLessons.some(l => l.id === topic) || isFinalTopic(topic ?? '') ? topic! : 'final-tree' }
+function initialPage() { const topic = new URLSearchParams(location.search).get('topic'); return topic === 'practice' ? 'quiz' : topic === 'quiz' || algorithmLessons.some(l => l.id === topic) || isFinalTopic(topic ?? '') ? topic! : 'final-cheat' }
 export default function AlgorithmPage() {
   const [page, setPage] = useState(initialPage)
   const [destination, setDestination] = useState<{ target: string }>(()=>({target:location.hash.slice(1)||'main'}))

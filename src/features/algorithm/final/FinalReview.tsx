@@ -9,6 +9,7 @@ import { BnbVisual, bnbObjText, NQueenVisual, SubsetSumVisual } from './Backtrac
 import { NpVenn, OxCards, ReductionVisual, type Ox } from './NpVisuals'
 import { Code, Key, Trap } from './kit'
 import { finalTopics, type FinalTopicId } from './finalTopics'
+import { cheatSections } from './CheatSheet'
 import './final-review.css'
 
 type Sec = { id: string; title: string; body: ReactNode }
@@ -96,6 +97,7 @@ const npOx: Ox[] = [
 ]
 
 const sections: Record<FinalTopicId, Sec[]> = {
+  'final-cheat': cheatSections,
   'final-tree': [
     { id: 'ft-build', title: '코드로 트리 만들기 · TNode가 실행되는 순서', body: <>
       <Key>문제의 트리는 보통 <code>root = TNode(7, TNode(3, …), TNode(5, …))</code>처럼 한 줄로 주어집니다. <b>TNode(데이터, 왼쪽, 오른쪽)</b> 순서이고, 오른쪽 자식만 있으면 왼쪽 자리에 <b>None</b>을 씁니다. 인자를 생략하면 None이 들어갑니다.</Key>
@@ -281,8 +283,8 @@ export default function FinalReview({ topic, onJump }: { topic: FinalTopicId; on
     <FloatingContents links={list.map(s => ({ title: s.title, target: s.id }))} onJump={onJump} />
     {list.map((s, i) => <StudySection key={s.id} id={s.id} number={String(i + 1).padStart(2, '0')} title={s.title}><div className="fr-body">{s.body}</div></StudySection>)}
     <div className="algo-controls fr-next">
-      {topic !== 'final-summary' ? <a className="algo-practice-link" href={`?course=algorithm&topic=quiz&qtopic=${topic}#final-visual-practice`}>이 단원 시각화 문제 (직접 눌러 풀기) →</a> : null}
-      <a className="algo-practice-link" href={`?course=algorithm&topic=quiz${topic === 'final-summary' ? '' : `&qtopic=${topic}`}#final-concept-practice`}>{topic === 'final-summary' ? '기말 개념 문제 전체 풀기' : '이 단원 개념 문제 풀기'} →</a>
+      {topic !== 'final-summary' && topic !== 'final-cheat' ? <a className="algo-practice-link" href={`?course=algorithm&topic=quiz&qtopic=${topic}#final-visual-practice`}>이 단원 시각화 문제 (직접 눌러 풀기) →</a> : null}
+      {topic === 'final-cheat' ? <a className="algo-practice-link" href="?course=algorithm&topic=quiz#final-code-practice">코드 보고 출력 쓰기 (알고리즘별 2문제) →</a> : <a className="algo-practice-link" href={`?course=algorithm&topic=quiz${topic === 'final-summary' ? '' : `&qtopic=${topic}`}#final-concept-practice`}>{topic === 'final-summary' ? '기말 개념 문제 전체 풀기' : '이 단원 개념 문제 풀기'} →</a>}
       {next ? <a className="algo-practice-link" href={`?course=algorithm&topic=${next.id}`}>다음 정리: {next.title} →</a> : null}
       <a className="algo-practice-link" href="?course=algorithm&topic=quiz#final-exam-1">기말 모의고사 풀기 →</a>
     </div>
